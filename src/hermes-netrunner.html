@@ -7,8 +7,8 @@
   --bg-raised:#062424;
   --bg-sunk:#021414;
   --cream:#ffe6cb;                      /* midground: text, borders, active fills */
-  --text-2:rgba(255,230,203,.68);
-  --text-3:rgba(255,230,203,.44);
+  --text-2:rgba(255,230,203,.78);
+  --text-3:rgba(255,230,203,.6);
   --line:rgba(255,230,203,.14);
   --line-2:rgba(255,230,203,.28);
   --glow:rgba(255,189,56,.35);          /* warm glow */
@@ -24,6 +24,8 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
+[data-focus]:focus{outline:none}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--cream);font-family:var(--f-sans);font-size:15px;line-height:1.55;overflow:hidden}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--bg)}
@@ -31,7 +33,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opac
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .8 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--cream);outline-offset:2px}
-code{font-family:var(--f-mono);font-size:.94em;color:var(--cream);background:rgba(255,230,203,.08);border:1px solid var(--line);border-radius:4px;padding:0 4px;word-break:break-word}
+code{font-family:var(--f-mono);font-size:.94em;color:var(--cream);background:rgba(255,230,203,.08);border:1px solid var(--line);border-radius:4px;padding:0 4px;word-break:break-word;display:inline-block;max-width:100%;line-height:1.35;vertical-align:baseline}
 
 .app{position:relative;z-index:2;display:grid;grid-template-columns:var(--side) minmax(0,1fr);height:100%}
 
@@ -39,6 +41,7 @@ code{font-family:var(--f-mono);font-size:.94em;color:var(--cream);background:rgb
 .side{display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--bg);min-height:0;padding-left:env(safe-area-inset-left,0px)}
 .logo{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);min-height:64px;flex:none}
 .logo b{font-family:var(--f-sans);font-weight:900;font-size:17px;line-height:.95;letter-spacing:.02em;text-transform:uppercase}
+.iconbtn.sideclose{display:none;margin-left:auto}
 .logo small{display:block;font-family:var(--f-pixel);font-size:12px;letter-spacing:.12em;color:var(--text-3);margin-top:3px}
 .nav{flex:1;overflow-y:auto;padding:8px 0}
 .nav button{display:flex;align-items:center;gap:12px;width:100%;padding:9px 16px 9px 18px;background:none;border:0;border-left:2px solid transparent;cursor:pointer;
@@ -47,7 +50,8 @@ code{font-family:var(--f-mono);font-size:.94em;color:var(--cream);background:rgb
 .nav button.on{color:var(--cream);border-left-color:var(--cream);background:rgba(255,230,203,.07)}
 .nav button.locked{color:var(--text-3)}
 .nav svg{width:16px;height:16px;flex:none}
-.nav .st{margin-left:auto;font-size:11px;letter-spacing:.06em}
+.nav .st{margin-left:auto;font-size:11px;letter-spacing:.06em;display:inline-flex;align-items:center;gap:4px}
+.nav .st svg{width:12px;height:12px}
 .nav .st.done{color:var(--success)}
 .sys{border-top:1px solid var(--line);padding:12px 18px;font-family:var(--f-mono);font-size:12.5px;letter-spacing:.06em;color:var(--text-2);display:grid;gap:2px}
 .sys .h{color:var(--text-3)}
@@ -58,7 +62,7 @@ code{font-family:var(--f-mono);font-size:.94em;color:var(--cream);background:rgb
 .sidefoot svg{width:14px;height:14px}
 
 /* ---------- main ---------- */
-.main{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative;overflow:clip}
 .main::before{content:"";position:absolute;right:-10%;bottom:-30%;width:70%;height:70%;pointer-events:none;background:radial-gradient(closest-side,var(--glow),transparent);opacity:.25;filter:blur(20px)}
 .top{display:flex;align-items:center;gap:14px;height:64px;padding:0 max(24px,env(safe-area-inset-right,0px)) 0 24px;border-bottom:1px solid var(--line);flex:none;position:relative}
 .top h1{margin:0;font-family:var(--f-wide);font-weight:400;font-size:15px;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -67,6 +71,10 @@ code{font-family:var(--f-mono);font-size:.94em;color:var(--cream);background:rgb
 .iconbtn:hover{color:var(--cream);border-color:var(--line-2)}
 .iconbtn svg{width:16px;height:16px}
 .iconbtn.menu{display:none}
+.topbtn{display:flex;align-items:center;gap:7px;background:none;border:1px solid var(--line);border-radius:var(--radius);height:34px;padding:0 11px;cursor:pointer;color:var(--text-2);font-family:var(--f-mono);font-size:12.5px;letter-spacing:.04em;flex:none;white-space:nowrap}
+.topbtn:hover{color:var(--cream);border-color:var(--line-2)}
+.topbtn svg{width:16px;height:16px}
+.top>.topbtn{margin-left:auto}
 .scroll{flex:1;overflow-y:auto;min-height:0;position:relative}
 .pane{max-width:1100px;padding:22px max(24px,env(safe-area-inset-right,0px)) 40px 24px}
 
@@ -76,7 +84,13 @@ code{font-family:var(--f-mono);font-size:.94em;color:var(--cream);background:rgb
 .tabs button.on{background:var(--cream);color:var(--bg)}
 
 /* stats */
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:28px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.rule{font-family:var(--f-mono);font-size:12.5px;color:var(--text-2);margin:0}
+.ctarow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 26px}
+.ctarow .btn{margin-left:0}
+.panel.intro,.panel.fin{margin-bottom:16px;border-color:var(--line-2)}
+.panel.intro .linkbtn{margin-top:4px}
+.panel.fin h3{color:var(--success)}
 .statc{border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;background:rgba(2,20,20,.5)}
 .statc .h{font-family:var(--f-pixel);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3)}
 .statc .v{font-family:var(--f-mono);font-size:24px;font-variant-numeric:tabular-nums;line-height:1.3}
@@ -94,7 +108,9 @@ code{font-family:var(--f-mono);font-size:.94em;color:var(--cream);background:rgb
 .cards{display:grid;gap:10px}
 .ucard{display:flex;gap:16px;align-items:center;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;background:rgba(2,20,20,.45)}
 .ucard:hover{border-color:var(--line-2)}
-.ucard.locked{opacity:.6}
+.ucard.open{cursor:pointer}
+.ucard.locked{border-style:dashed}
+.ucard.locked .nm,.ucard.locked .r2,.ucard.locked .chip{color:var(--text-3)}
 .ucard .body{flex:1;min-width:0}
 .ucard .r1{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ucard .nm{font-family:var(--f-mono);font-weight:700;font-size:15px}
@@ -104,16 +120,17 @@ code{font-family:var(--f-mono);font-size:.94em;color:var(--cream);background:rgb
 .chip.next{color:var(--bg);background:var(--cream);border-color:var(--cream)}
 .chip.lock{color:var(--text-3)}
 .acts{display:flex;gap:6px;flex:none}
-.act{background:none;border:0;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border-radius:6px;color:var(--warning)}
+.act{background:none;border:1px solid var(--line);cursor:pointer;min-height:34px;padding:0 10px;display:flex;gap:7px;align-items:center;border-radius:6px;color:var(--warning);font-family:var(--f-mono);font-size:12.5px;white-space:nowrap}
 .act:hover{background:rgba(255,230,203,.07)}
-.act.go{color:var(--success)}
+.act.go{color:var(--success);border-color:rgba(74,222,128,.45)}
+.act.lk{color:var(--text-3)}
 .act svg{width:17px;height:17px}
 .pips{display:flex;gap:3px}
 .pips i{width:12px;height:4px;border-radius:1px;background:var(--line-2)}
 .pips i.on{background:var(--success)}
 
 .foot{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;font-family:var(--f-mono);font-size:12.5px;color:var(--text-3)}
-.linkbtn{background:none;border:0;padding:0;color:var(--text-2);text-decoration:underline;cursor:pointer;font-family:var(--f-mono);font-size:12.5px}
+.linkbtn{background:none;border:0;min-height:32px;padding:6px 4px;color:var(--text-2);text-decoration:underline;cursor:pointer;font-family:var(--f-mono);font-size:12.5px}
 
 /* ---------- lesson ---------- */
 .ltop{display:flex;align-items:center;gap:14px;flex:1;min-width:0}
@@ -145,10 +162,10 @@ code{font-family:var(--f-mono);font-size:.94em;color:var(--cream);background:rgb
 .term .tok{border-color:var(--cream);background:rgba(255,230,203,.08)}
 .match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .match .opt{justify-content:center;text-align:center;font-size:14.5px;min-height:54px;align-items:center;font-family:var(--f-mono)}
-.match .opt.ok{opacity:.35;pointer-events:none;border-color:var(--success)}
-.match .opt.bad{animation:shake .3s}
+.match .opt.ok{pointer-events:none;cursor:default;border-color:var(--success);background:rgba(74,222,128,.1)}
+.match .opt.bad{animation:shake .3s;border-color:var(--danger);background:rgba(251,44,54,.12)}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-.brief{display:grid;gap:12px}
+.brief{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .panel{border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;background:rgba(2,20,20,.5)}
 .panel h3{margin:0 0 6px;font-family:var(--f-pixel);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-2)}
 .panel p{margin:0;max-width:66ch}
@@ -156,7 +173,9 @@ code{font-family:var(--f-mono);font-size:.94em;color:var(--cream);background:rgb
 .tblwrap{overflow-x:auto}
 .ref{width:100%;border-collapse:collapse;font-size:14px}
 .ref td{border-top:1px solid var(--line);padding:7px 6px;vertical-align:top}
-.ref td:first-child{font-family:var(--f-mono);white-space:nowrap;color:var(--cream)}
+.ref td:first-child{font-family:var(--f-mono);color:var(--cream)}
+.nw{white-space:nowrap}
+.brk{overflow-wrap:break-word}
 .ref td:last-child{color:var(--text-2)}
 
 /* check bar */
@@ -168,48 +187,89 @@ code{font-family:var(--f-mono);font-size:.94em;color:var(--cream);background:rgb
 .verdict h4{margin:0;font-family:var(--f-wide);font-weight:400;font-size:15px;letter-spacing:.08em}
 .good .verdict h4{color:var(--success)} .bad .verdict h4{color:var(--danger)}
 .why{margin:3px 0 0;font-size:14.5px;max-width:66ch;color:var(--text-2)}
+.why.miss{color:var(--danger)}
+.leave{max-width:712px;margin:0 0 10px;padding:8px 10px;border:1px solid var(--warning);border-radius:var(--radius);color:var(--warning);font-size:14px}
+.keyhint{max-width:712px;margin:8px 0 0;font-family:var(--f-mono);font-size:12px;color:var(--text-3)}
+.keyhint:empty{display:none}
 .btn{font-family:var(--f-mono);font-weight:700;font-size:14px;letter-spacing:.14em;text-transform:uppercase;padding:11px 22px;border:1px solid var(--cream);border-radius:var(--radius);cursor:pointer;background:var(--cream);color:var(--bg);margin-left:auto}
 .btn:disabled{background:transparent;color:var(--text-3);border-color:var(--line-2);cursor:not-allowed}
 .btn.ok{background:var(--success);border-color:var(--success)}
-.btn.no{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.no{background:var(--danger);border-color:var(--danger);color:var(--bg)}
 .btn.ghost{background:transparent;color:var(--cream);border-color:var(--line-2)}
 .end{display:flex;flex-direction:column;gap:16px;align-items:flex-start}
 .end .big{font-family:var(--f-wide);font-weight:400;font-size:clamp(28px,6vw,44px);letter-spacing:.04em;line-height:1.1;margin:0}
 .end .big.ok{color:var(--success)} .end .big.no{color:var(--danger)}
 .end p{margin:0;max-width:60ch;color:var(--text-2)}
 .end .stats{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;background:var(--bg-raised);border:1px solid var(--line-2);border-radius:var(--radius);font-family:var(--f-mono);font-size:13.5px;padding:10px 14px;max-width:calc(100% - 32px)}
+.endbtns{display:flex;flex-wrap:wrap;gap:10px}
+.endbtns .btn,.setrow .btn{margin-left:0}
+.endbtns:empty{display:none}
+.review{width:100%}
+.rv{border-top:1px solid var(--line);padding:8px 0}
+.rv .rq{color:var(--cream);font-weight:600}
+.rv .ra{color:var(--cream)}
+.setrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.setrow .warn{color:var(--warning);font-size:14px}
+.ovl{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.ovl-box{background:var(--bg);border:1px solid var(--line-2);border-radius:var(--radius);width:min(760px,100%);max-height:100%;display:flex;flex-direction:column;min-height:0}
+.ovl-h{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);flex:none}
+.ovl-h h2{margin:0;flex:1;font-family:var(--f-wide);font-weight:400;font-size:15px;letter-spacing:.06em}
+.ovl-b{overflow-y:auto;padding:16px;min-height:0}
+.toast{position:fixed;left:16px;right:16px;top:calc(76px + env(safe-area-inset-top,0px));margin:0 auto;width:fit-content;max-width:min(600px,calc(100% - 32px));z-index:90;background:var(--bg-raised);border:1px solid var(--line-2);border-radius:var(--radius);font-family:var(--f-mono);font-size:13.5px;padding:8px 14px;display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}
+.toast .linkbtn{color:var(--cream);font-size:13.5px}
 .scrim{display:none}
 
 @media (max-width:820px){
   .app{grid-template-columns:minmax(0,1fr)}
-  .side{position:fixed;inset:0 auto 0 0;width:min(84vw,280px);z-index:30;transform:translateX(-100%);transition:transform .2s;padding-top:env(safe-area-inset-top,0px)}
-  .app.open .side{transform:none}
+  /* A closed drawer is visibility:hidden, so its buttons leave the tab order. */
+  .side{position:fixed;inset:0 auto 0 0;width:min(84vw,280px);z-index:30;transform:translateX(-100%);visibility:hidden;transition:transform .2s,visibility 0s .2s;padding-top:env(safe-area-inset-top,0px)}
+  .app.open .side{transform:none;visibility:visible;transition:transform .2s}
+  .iconbtn.sideclose{display:grid}
   .app.open .scrim{display:block;position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.5)}
   .iconbtn.menu{display:grid}
   .top{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));margin-top:env(safe-area-inset-top,0px)}
   .pane,.lesson,.sheet{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats{gap:6px}
+  .statc{padding:7px 8px}
+  .statc .h{font-size:10.5px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .statc .v{font-size:17px}
+  .statc .v small{font-size:11px}
   .q{font-size:18.5px}
   .ucard{padding:12px}
+  .sheet{padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .why{font-size:13.5px}
+  .keyhint{display:none}
+}
+@media (max-width:640px){
+  /* Stack each reference row: the command, then what it does underneath. */
+  .ref td{display:block}
+  .ref td:first-child{padding-bottom:0}
+  .ref td:last-child{border-top:0;padding-top:2px}
+  .ucard{flex-wrap:wrap;gap:10px}
+  .acts{width:100%}
+}
+@media (max-width:520px){
+  .topbtn span{display:none}
+  .topbtn{padding:0 8px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
 <div class="app" id="app">
   <aside class="side" aria-label="Sections">
-    <div class="logo"><div><b>Hermes<br>Agent</b><small>NETRUNNER</small></div></div>
+    <div class="logo"><div><b>Hermes<br>Agent</b><small>NETRUNNER</small></div><button class="iconbtn sideclose" id="sideClose" aria-label="Close sections"></button></div>
     <nav class="nav" id="nav"></nav>
     <div class="sys" id="sys"></div>
-    <div class="sidefoot"><span id="ver">v1.1.0</span><button id="sndBtn" aria-label="Toggle sound"></button></div>
+    <div class="sidefoot"><span id="ver">v1.2.0</span><button id="sndBtn" aria-label="Toggle sound"></button></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main class="main">
     <header class="top" id="top"></header>
     <div class="scroll" id="scroll"></div>
-    <div class="sheet" id="sheet" hidden><div class="sheet-in"><div class="verdict" id="verdict"></div><button class="btn" id="mainBtn" disabled>Check</button></div></div>
+    <div class="sheet" id="sheet" hidden><div class="leave" id="leaveNote" role="alert" hidden></div><div class="sheet-in"><div class="verdict" id="verdict" role="status" aria-live="polite"></div><button class="btn" id="mainBtn" disabled>Check</button></div><div class="keyhint" id="keyhint"></div></div>
   </main>
 </div>
+<div class="ovl" id="ovl" role="dialog" aria-modal="true" aria-labelledby="ovlT" hidden><div class="ovl-box"><div class="ovl-h"><h2 id="ovlT"></h2><button class="iconbtn" id="ovlX" aria-label="Close"></button></div><div class="ovl-b" id="ovlB"></div></div></div>
 
 <script>
 const IC={
@@ -233,6 +293,7 @@ const IC={
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',
  x:'<path d="M5 5l14 14M19 5 5 19"/>',
+ check:'<path d="m5 12 5 5 9-10"/>',
  vol:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/>',
  mute:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/>'
 };
@@ -243,68 +304,68 @@ const HEART='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><pa
 const UNITS=[
 {id:'files',name:'Files',sector:'Sector 1 · The Deck',
  what:'Everything Hermes knows lives in one home folder, <code>~/.hermes</code>: config, API keys, persona, memories, skills, scripts, logs and the session database. All of it is plain files you can read.',
- rig:'Edit <code>SOUL.md</code> to give your agent its voice. Put a shell script in <code>~/.hermes/scripts/</code> and a cron job can run it. Before you try anything risky, run <code>hermes backup -q</code> to snapshot the critical files.',
+ rig:'Edit <code>SOUL.md</code> to give your agent its voice. Put a shell script in <code>~/.hermes/scripts/</code> and a cron job can run it. Before you try anything risky, run <code>hermes backup -q</code> to take a quick snapshot of the critical files.',
  pay:'When something misbehaves you know which file to open. Everything is text you can read, diff and back up.',
- cmds:[['~/.hermes/config.yaml','Settings: model, toolsets, timezone, platforms'],['~/.hermes/.env','API keys and tokens'],['~/.hermes/SOUL.md','Persona and voice'],['~/.hermes/scripts/','Scripts that cron jobs run'],['~/.hermes/state.db','Session and message history'],['hermes backup -q','Quick zip of config, state.db, .env, auth, cron'],['hermes import <zip>','Restore a backup']],
+ cmds:[['~/.hermes/config.yaml','Settings: model, toolsets, timezone, platforms'],['~/.hermes/.env','API keys and tokens'],['~/.hermes/SOUL.md','Persona and voice'],['~/.hermes/scripts/','Scripts that cron jobs run'],['~/.hermes/state.db','Session and message history'],['hermes backup -q','Quick snapshot of config, state.db, .env, auth and cron. It is a folder in ~/.hermes/state-snapshots/, not a zip'],['/snapshot restore <id>','Restore a quick snapshot. This is a slash command you type inside a Hermes chat, not in the shell'],['hermes backup','Full backup as a zip: your data and settings, without the Hermes code'],['hermes import <zip>','Restore a full backup zip']],
  qs:[
  {t:'mc',q:'You want your agent to sound less formal. Which file do you edit?',o:['<code>SOUL.md</code>','<code>config.yaml</code>','<code>state.db</code>','<code>.env</code>'],a:0,why:'<code>SOUL.md</code> is the persona prompt. Config is wiring, .env is secrets, state.db is history.'},
- {t:'match',q:'Match each folder to what it holds.',p:[['scripts/','cron job scripts'],['memories/','long-term memory'],['logs/','agent + gateway logs'],['skills/','SKILL.md packs']]},
+ {t:'match',q:'Match each folder to what it holds.',p:[['scripts/','cron job scripts'],['memories/','long-term memory'],['logs/','agent + gateway logs'],['skills/','SKILL.md packs']],why:'Each kind of data has its own folder under <code>~/.hermes</code>, so you know where to look.'},
  {t:'mc',q:'Where should a script live so <code>hermes cron create --script</code> can find it?',o:['<code>~/.hermes/scripts/</code>','<code>~/.hermes/cron/</code>','<code>~/.hermes/hooks/</code>','Anywhere on the PATH'],a:0,why:'<code>--script</code> takes a path under <code>~/.hermes/scripts/</code>. The cron folder only stores job definitions.'},
- {t:'build',q:'Take a fast snapshot of just the critical state files before you experiment.',ans:['hermes','backup','-q'],x:['--full','export'],why:'<code>-q</code> grabs config, state.db, .env, auth and cron. A plain <code>hermes backup</code> also zips skills and sessions.'},
- {t:'tf',q:'<code>hermes backup</code> also zips the hermes-agent source code.',a:false,why:'Backups cover your data and settings and leave out the codebase. You can always reinstall the code.'},
- {t:'build',q:'An experiment went wrong. Restore from your backup zip.',ans:['hermes','import','backup.zip'],x:['restore','backup','-q'],why:'<code>hermes import</code> restores a zip made by <code>hermes backup</code>.'}
+ {t:'build',q:'Take a fast snapshot of just the critical state files before you experiment.',ans:['hermes','backup','-q'],x:['--full','export'],why:'<code>-q</code> saves config, state.db, .env, auth and cron as a snapshot folder. To go back, type <code>/snapshot restore &lt;id&gt;</code> inside a Hermes chat (it is a chat command, not a shell command). A plain <code>hermes backup</code> makes a full zip instead.'},
+ {t:'tf',q:'A full <code>hermes backup</code> zip leaves out the hermes-agent source code.',a:true,why:'Backups cover your data and settings and leave out the codebase. You can always reinstall the code.'},
+ {t:'build',q:'An experiment went wrong. Restore from the zip that a full <code>hermes backup</code> made.',ans:['hermes','import','backup.zip'],x:['restore','backup','-q'],why:'<code>hermes import</code> restores a zip made by a full <code>hermes backup</code>. A quick <code>-q</code> snapshot is not a zip: restore that with <code>/snapshot restore &lt;id&gt;</code> in a chat.'}
  ]},
 {id:'models',name:'Models',sector:'Sector 1 · The Deck',
- what:'The model is the brain. <code>hermes model</code> picks the default provider and model. <code>hermes fallback</code> lists providers to try when the main one fails. <code>hermes moa</code> sets up Mixture-of-Agents slots.',
+ what:'The model is the brain. <code>hermes model</code> picks the default provider and model. <code>hermes fallback</code> lists providers to try when the main one fails. <code>hermes moa</code> sets up Mixture-of-Agents, which sends one prompt to several models and combines their answers (you use it with <code>/moa</code> in a chat).',
  rig:'Run a fast local model, for example through Ollama, for everyday chat. Add a bigger cloud model as a fallback so replies keep coming when your local server is down. Use <code>-m</code> to try a different model for one session.',
  pay:'You can change brains without touching anything else. Fallbacks keep your agent answering when one provider goes offline.',
- cmds:[['hermes model','Pick the default model and provider'],['hermes -m <model>','Use a model for one session'],['hermes fallback','Manage fallback providers'],['hermes config get model','Show the resolved model block'],['hermes moa','Mixture-of-Agents slots']],
+ cmds:[['hermes model','Pick the default model and provider'],['hermes -m <model>','Use a model for one session'],['hermes fallback','Manage fallback providers'],['hermes config get model','Show the resolved model block'],['hermes moa','Choose the models that /moa (Mixture-of-Agents) sends one prompt to']],
  qs:[
- {t:'mc',q:'When does a fallback provider take over?',o:['When the main model returns an error','When the question is hard','When the prompt is long','Every 10th message, to balance load'],a:0,why:'Fallback fires on errors, not difficulty.'},
+ {t:'mc',q:'When does a fallback provider take over?',o:['When the main model returns an error','When the question looks too hard for it','When the prompt is longer than usual','On every 10th message, to balance load'],a:0,why:'Fallback fires on errors, not difficulty.'},
  {t:'build',q:'Open the interactive picker for the default model.',ans:['hermes','model'],x:['config','--list','set'],why:'<code>hermes model</code> with no arguments opens the picker.'},
  {t:'tf',q:'<code>hermes -m &lt;model&gt;</code> changes the model for that session without touching your default.',a:true,why:'The flag applies to one session. <code>hermes model</code> changes the saved default.'},
  {t:'tf',q:'Every model handles tool calls equally well.',a:false,why:'Some smaller models describe what they would do instead of calling the tool. If tools never fire, test a different model.'},
  {t:'mc',q:'Which command prints the model settings Hermes will actually use?',o:['<code>hermes config get model</code>','<code>hermes model --dry-run</code>','<code>hermes logs model</code>','<code>hermes status --models</code>'],a:0,why:'<code>config get</code> prints the resolved value of any key, including the whole model block.'},
- {t:'match',q:'Match the command to its job.',p:[['hermes model','set the default'],['hermes fallback','backup providers'],['hermes moa','mixture of agents'],['--provider','one-off provider']]}
+ {t:'match',q:'Match the command to its job.',p:[['hermes model','set the default'],['hermes fallback','backup providers'],['hermes moa','several models answer one prompt'],['--provider','one-off provider']],why:'Mixture-of-Agents (<code>/moa</code>) sends one prompt to several models and combines the answers. <code>--provider</code>, like <code>-m</code>, applies to one session.'}
  ]},
 {id:'logs',name:'Logs',sector:'Sector 1 · The Deck',
  what:'<code>hermes logs</code> reads agent.log, errors.log, gateway.log and gui.log, with filters for level, time window, session and component.',
- rig:'If a chat message gets no reply, check <code>gateway</code> first. If a scheduled job stays quiet, filter to <code>--component cron</code>. MCP servers write their errors to <code>logs/mcp-stderr.log</code>.',
+ rig:'The gateway is the background process that connects Hermes to chat apps and runs scheduled jobs. If a chat message gets no reply, check <code>gateway</code> first. If a scheduled job stays quiet, filter to <code>--component cron</code>. MCP servers write their errors to <code>logs/mcp-stderr.log</code>.',
  pay:'You stop guessing. One filtered command shows whether a key expired, a tool failed or a job timed out.',
  cmds:[['hermes logs','Last 50 lines of agent.log'],['hermes logs -f','Follow live'],['hermes logs errors','errors.log'],['hermes logs gateway --since 30m','Recent gateway activity'],['hermes logs --level WARNING','Warnings and up'],['hermes logs --component cron','Only cron lines']],
  qs:[
- {t:'build',q:'Your morning job never sent anything. Show only cron-related lines.',ans:['hermes','logs','--component','cron'],x:['--level','gateway','-f'],why:'<code>--component cron</code> filters to the scheduler. Add <code>--since 3h</code> to narrow the window.'},
+ {t:'build',q:'Your morning job never sent anything. Show only cron-related lines.',ans:['hermes','logs','--component','cron'],x:['--level','--only','scheduler'],why:'<code>--component cron</code> filters to the scheduler. Add <code>--since 3h</code> to narrow the window.'},
  {t:'mc',q:'You sent your bot a message on Telegram and got no reply. Which log first?',o:['gateway','gui','desktop','update'],a:0,why:'Messaging platforms run inside the gateway process.'},
  {t:'build',q:'Watch the gateway log live while you send a test message.',ans:['hermes','logs','gateway','-f'],x:['--since','tail','errors'],why:'<code>-f</code> follows the file like <code>tail -f</code>.'},
- {t:'tf',q:'<code>hermes logs</code> with no arguments shows errors.log.',a:false,why:'The default is agent.log. Errors has its own name: <code>hermes logs errors</code>.'},
- {t:'mc',q:'An MCP server\'s tools vanished from your chats. Where is the crash output most likely?',o:['<code>logs/mcp-stderr.log</code>','<code>logs/gui.log</code>','<code>logs/update.log</code>','<code>state.db</code>'],a:0,why:'Stdio MCP servers write their stderr to mcp-stderr.log.'},
- {t:'match',q:'Match the flag to what it does.',p:[['-n 100','show 100 lines'],['--since 2h','last two hours'],['--level ERROR','errors only'],['--session ab12','one conversation']]}
+ {t:'tf',q:'<code>hermes logs</code> with no arguments shows agent.log.',a:true,why:'The default is agent.log. Errors has its own name: <code>hermes logs errors</code>.'},
+ {t:'mc',q:'An MCP server\'s tools vanished from your chats. Where is the crash output most likely?',o:['<code>logs/mcp-stderr.log</code>','<code>logs/gui.log</code>','<code>logs/update.log</code>','<code>~/.hermes/config.yaml</code>'],a:0,why:'MCP servers that Hermes starts on your own machine (stdio servers) write their error output to mcp-stderr.log.'},
+ {t:'match',q:'Match the flag to what it does.',p:[['-n 100','show 100 lines'],['--since 2h','last two hours'],['--level ERROR','errors only'],['--session ab12','one conversation']],why:'You can combine filters, for example <code>hermes logs gateway --since 2h --level ERROR</code>.'}
  ]},
 {id:'cron',name:'Cron',sector:'Sector 2 · Automation',
- what:'Cron runs jobs on a schedule. A job can be a prompt for the agent or a script. By default a script\'s output is fed into the agent\'s prompt. With <code>--no-agent</code> the output is delivered word for word and no model runs.',
+ what:'Cron runs jobs on a schedule. A job can be a prompt for the agent or a script. By default a script\'s output is fed into the agent\'s prompt. With <code>--no-agent</code> the output is delivered word for word and no model runs. The scheduler lives in the gateway and checks for due jobs about once a minute (a tick), so jobs only fire while the gateway is running; check with <code>hermes cron status</code>. <code>--deliver</code> sets where the result goes. Without it, a job made in the terminal only saves its output locally.',
  rig:'Schedule a 7:00 morning briefing that summarizes your calendar and the weather and sends it to Telegram. Or have a script check disk space every few hours and only message you when it is low.',
  pay:'Your agent works while you are away. Script-only jobs cannot invent anything, so what they report is exactly what the script found.',
- cmds:[['hermes cron list','All jobs with last-run status'],['hermes cron create "0 7 * * *" "Brief me on today"','Agent job'],['hermes cron create "every 2h" --script check.sh --no-agent','Script-only job'],['hermes cron run <id>','Fire on the next tick'],['hermes cron pause <id>','Pause without deleting'],['hermes cron status','Is the scheduler running?']],
+ cmds:[['hermes cron list','All jobs with last-run status'],['hermes cron create "0 7 * * *" "Brief me on today" --deliver telegram','Agent job, result sent to Telegram'],['hermes cron create "every 2h" --script check.sh --no-agent --deliver telegram','Script-only job, output sent to Telegram'],['--deliver telegram','Where the result goes. Without it, a job made in the terminal only saves its output locally'],['hermes cron run <id>','Run on the next tick (the scheduler checks about once a minute)'],['hermes cron pause <id>','Pause without deleting'],['hermes cron status','Is the scheduler (inside the gateway) running?']],
  qs:[
- {t:'mc',q:'What does <code>40 9,13,17,21 * * *</code> mean?',o:['At :40 past 9am, 1pm, 5pm and 9pm daily','Every 40 minutes between 9 and 21','At 9:40 on the 13th, 17th and 21st','Forty times a day'],a:0,why:'Minute 40, hours 9, 13, 17 and 21, every day, in the timezone from your config.'},
+ {t:'mc',q:'What does <code>40 9,13,17,21 * * *</code> mean?',o:['At :40 past 9am, 1pm, 5pm and 9pm daily','Every 40 minutes between 9 and 21','At 9:40 on the 13th, 17th and 21st','Every 40 minutes, on four days a month'],a:0,why:'Minute 40, hours 9, 13, 17 and 21, every day, in the timezone from your config.'},
  {t:'mc',q:'When does <code>0 9 * * 1</code> run?',o:['Mondays at 9:00','The 1st of each month at 9:00','Daily at 9:01','January 9th'],a:0,why:'The fifth field is day of week, and 1 is Monday. <code>0 9 1 * *</code> would be the 1st of the month.'},
  {t:'tf',q:'With <code>--no-agent</code>, an empty script output means nothing is sent.',a:true,why:'Empty output means silent. A script can stay quiet on days with nothing to report.'},
- {t:'build',q:'Create a Friday 4pm script job that posts its output straight to Telegram.',ans:['hermes','cron','create','"0 16 * * 5"','--script','weekly.sh','--no-agent','--deliver','telegram'],x:['--skill','"0 4 * * 5"'],why:'Script, no model, delivered word for word. <code>0 4</code> would be 4am.'},
+ {t:'build',q:'Create a Friday 4pm script job that posts its output straight to Telegram.',ans:['hermes','cron','create','"0 16 * * 5"','--script','weekly.sh','--no-agent','--deliver','telegram'],cw:3,x:['--skill','"0 4 * * 5"'],why:'Script, no model, delivered word for word. <code>0 4</code> would be 4am. The options can go in any order.'},
  {t:'mc',q:'You want to skip a job for a while but keep it. Which command?',o:['<code>hermes cron pause &lt;id&gt;</code>','<code>hermes cron remove &lt;id&gt;</code>','<code>hermes cron tick</code>','<code>hermes cron edit --repeat 0</code>'],a:0,why:'Pause keeps the job. <code>resume</code> brings it back.'},
- {t:'mc',q:'A job uses <code>--script</code> but not <code>--no-agent</code>. What happens to the script\'s output?',o:['It is added to the agent\'s prompt for that run','It is sent to you as-is','It is discarded','It is saved as a skill'],a:0,why:'Default mode gives the agent fresh data to reason about. <code>--no-agent</code> skips the model entirely.'}
+ {t:'mc',q:'A job uses <code>--script</code> but not <code>--no-agent</code>. What happens to the script\'s output?',o:['It is added to the agent\'s prompt for that run','It is sent to you word for word, with no model involved','It is discarded unless the script exits with an error','It is saved as a new skill the agent can load later'],a:0,why:'Default mode gives the agent fresh data to reason about. <code>--no-agent</code> skips the model entirely.'}
  ]},
 {id:'skills',name:'Skills',sector:'Sector 2 · Automation',
- what:'A skill is a folder with a <code>SKILL.md</code>: instructions, plus optional scripts, that the model loads when a task matches. Hermes comes with bundled skills, and you can add more from registries like skills.sh, GitHub and ClawHub, or write your own.',
+ what:'A skill is a folder with a <code>SKILL.md</code>: instructions, plus optional scripts, that the model loads when a task matches. Hermes comes with bundled skills, and you can add more from registries like skills.sh, GitHub and ClawHub, or write your own: a skill you write is a folder under <code>~/.hermes/skills/</code> that contains a <code>SKILL.md</code>.',
  rig:'Write a "weekly-review" skill that tells the agent how you like your week summarized: which sources to check, what to rank, what format to send. Then "do my weekly review" works the same way every time.',
  pay:'You teach a routine once in plain English and it works from chat, cron and the dashboard. No code and no restart.',
- cmds:[['hermes skills search <q>','Search registries'],['hermes skills inspect <id>','Preview before install'],['hermes skills install <id>','Install'],['hermes skills list','Installed skills'],['hermes skills audit','Re-scan hub skills'],['hermes skills diff <name>','How your edit differs from stock']],
+ cmds:[['hermes skills search <q>','Search registries'],['hermes skills inspect <id>','Preview before install'],['hermes skills install <id>','Install'],['hermes skills list','Installed skills'],['hermes skills audit','Re-scan hub skills'],['hermes skills diff <name>','How your edit differs from stock'],['hermes skills list-modified','Bundled skills you have edited'],['hermes bundles','Load several skills under one name'],['hermes curator','Background upkeep of skills the agent wrote']],
  qs:[
  {t:'mc',q:'What is the core file of a skill?',o:['<code>SKILL.md</code>','<code>skill.py</code>','<code>manifest.json</code>','<code>plugin.yaml</code>'],a:0,why:'Markdown instructions with frontmatter. Scripts are optional extras.'},
  {t:'build',q:'Preview a hub skill\'s contents before you install it.',ans:['hermes','skills','inspect','openai/skills/skill-creator'],x:['install','--force'],why:'Inspect first. Skills can carry scripts, so this is your supply-chain check.'},
- {t:'tf',q:'A skill runs as Python code on every message, even when the model does not choose it.',a:false,why:'That describes a plugin. A skill is guidance the model pulls in when it is relevant.'},
- {t:'mc',q:'You edited a bundled skill and want to see what you changed before running <code>hermes update</code>.',o:['<code>hermes skills diff &lt;name&gt;</code>','<code>hermes skills reset &lt;name&gt;</code>','<code>hermes skills publish</code>','<code>hermes curator pause</code>'],a:0,why:'<code>diff</code> shows your changes. <code>reset</code> would throw them away.'},
- {t:'mc',q:'Which job suits a skill best?',o:['"When I say triage, read my open issues, rank them, post a summary"','Catch every message that starts with <code>note:</code>','Store a bot token','Run a script at 07:00 daily'],a:0,why:'A multi-step routine described in words is a skill. Keyword interception is a plugin, tokens go in .env, and scheduling is cron.'},
- {t:'match',q:'Match the command to the job.',p:[['search','find in registries'],['list-modified','bundled skills you edited'],['bundles','one alias for several skills'],['curator','background upkeep']]}
+ {t:'tf',q:'A skill runs as Python code on every message, even when the model does not choose it.',a:false,why:'That describes a plugin: code that runs on every matching event (next section). A skill is guidance the model pulls in when it is relevant.'},
+ {t:'mc',q:'You edited a bundled skill and want to see what you changed before running <code>hermes update</code>.',o:['<code>hermes skills diff &lt;name&gt;</code>','<code>hermes skills reset &lt;name&gt;</code>','<code>hermes skills publish</code>','<code>hermes curator pause</code>'],a:0,why:'<code>diff</code> shows your changes. <code>reset</code> tells updates to manage the skill again, and with <code>--restore</code> it replaces your copy with the stock version.'},
+ {t:'mc',q:'Which job suits a skill best?',o:['"When I say triage, read my open issues, rank them, post a summary"','Catch every message that starts with <code>note:</code> and save it to a file','Keep a bot token where the gateway can read it at startup','Run a disk-space script at 07:00 every day and report the result'],a:0,why:'A multi-step routine described in words is a skill. Keyword interception is a job for a plugin (next section), tokens go in .env, and scheduling is cron.'},
+ {t:'match',q:'Match the command to the job.',p:[['hermes skills search','find in registries'],['hermes skills list-modified','bundled skills you edited'],['hermes bundles','one name for several skills'],['hermes curator','background upkeep']],why:'<code>search</code> and <code>list-modified</code> are <code>hermes skills</code> subcommands. <code>hermes bundles</code> and <code>hermes curator</code> are commands of their own.'}
  ]},
 {id:'plugins',name:'Plugins',sector:'Sector 2 · Automation',
  what:'Plugins are Python code that hooks into Hermes itself, for example before a message reaches the model. They run on every matching event, with no model involved. You install them from Git.',
@@ -312,72 +373,72 @@ const UNITS=[
  pay:'You get behavior you can count on. Code runs the same way every time, so you use plugins for the jobs that must never be skipped.',
  cmds:[['hermes plugins list','Installed plugins'],['hermes plugins install owner/repo','Install from Git'],['hermes plugins disable <name>','Turn off, keep files'],['hermes plugins enable <name>','Turn back on'],['hermes plugins update <name>','Pull latest'],['hermes plugins remove <name>','Uninstall']],
  qs:[
- {t:'mc',q:'Why build a <code>note:</code> shortcut as a plugin and not a skill?',o:['It must work every time, without relying on the model to call a tool','Skills cannot write files','Plugins are faster to write','Telegram only supports plugins'],a:0,why:'Models sometimes answer in words instead of calling a tool. A plugin makes the behavior certain.'},
+ {t:'mc',q:'Why build a <code>note:</code> shortcut as a plugin and not a skill?',o:['It must work every time, without relying on the model to call a tool','Skills cannot write files, so only a plugin could save the note','Plugins need no install step, so they are quicker to set up','Telegram passes messages to plugins but never to skills'],a:0,why:'Models sometimes answer in words instead of calling a tool. A plugin makes the behavior certain.'},
  {t:'build',q:'Temporarily turn off a plugin called <code>word-count</code> without uninstalling it.',ans:['hermes','plugins','disable','word-count'],x:['remove','--force'],why:'Disable keeps the files and settings. <code>remove</code> deletes them.'},
- {t:'tf',q:'Disabling a plugin deletes its files.',a:false,why:'Disabled plugins stay on disk. <code>hermes plugins enable</code> turns them back on.'},
- {t:'match',q:'Skill or plugin?',p:[['SKILL.md instructions','skill'],['Python lifecycle hook','plugin'],['model decides to use it','skill'],['fires on every message','plugin']]},
- {t:'build',q:'Install a plugin from GitHub and enable it in one step.',ans:['hermes','plugins','install','owner/repo','--enable'],x:['--no-enable','add'],why:'<code>owner/repo</code> shorthand works. <code>--enable</code> skips the confirmation prompt.'}
+ {t:'tf',q:'A disabled plugin stays on disk and can be turned back on.',a:true,why:'Disabled plugins stay on disk. <code>hermes plugins enable</code> turns them back on.'},
+ {t:'match',q:'Skill or plugin?',p:[['SKILL.md instructions','skill'],['Python lifecycle hook','plugin'],['model decides to use it','skill'],['fires on every message','plugin']],why:'A skill is instructions the model chooses to load. A plugin is code that runs on every matching event.'},
+ {t:'build',q:'Install a plugin from GitHub and enable it in one step.',ans:['hermes','plugins','install','owner/repo','--enable'],cw:3,x:['--no-enable','add'],why:'<code>owner/repo</code> shorthand works. <code>--enable</code> skips the confirmation prompt.'}
  ]},
 {id:'mcp',name:'MCP',sector:'Sector 3 · The Net',
  what:'MCP (Model Context Protocol) servers give Hermes extra tools through a standard connection. Hermes can also act as an MCP server for other agents with <code>hermes mcp serve</code>.',
  rig:'Connect a GitHub MCP so your agent can read issues and open pull requests, or a database MCP so it can query your data. <code>hermes mcp catalog</code> lists approved servers you can install in one step.',
  pay:'One protocol connects all your tools. Switching off tools you never use with <code>configure</code> shrinks the prompt, which makes replies faster.',
- cmds:[['hermes mcp list','Configured servers'],['hermes mcp test <name>','Check the connection'],['hermes mcp configure <name>','Toggle which tools are on'],['hermes mcp add <name> --command ...','Add a stdio server'],['hermes mcp catalog','Approved one-click MCPs'],['hermes mcp serve','Expose Hermes over MCP']],
+ cmds:[['hermes mcp list','Configured servers'],['hermes mcp test <name>','Check the connection'],['hermes mcp configure <name>','Toggle which tools are on'],['hermes mcp add <name> --command ...','Add a stdio server: a program Hermes starts on your own machine'],['hermes mcp catalog','List the approved servers'],['hermes mcp install <name>','Install an approved server from the catalog by name'],['hermes mcp serve','Expose Hermes over MCP']],
  qs:[
  {t:'build',q:'Your <code>github</code> MCP tools are failing. Check the server connection.',ans:['hermes','mcp','test','github'],x:['list','reauth'],why:'<code>test</code> connects and runs tool discovery, so you see the error directly.'},
- {t:'mc',q:'A server exposes 40 tools and you use 3. Best move?',o:['<code>hermes mcp configure &lt;name&gt;</code> and switch off the rest','Remove the server','Raise the context window','Add the server twice'],a:0,why:'Every tool schema goes into the prompt. Fewer tools means a smaller prompt and a faster first reply.'},
- {t:'mc',q:'What does <code>hermes mcp serve</code> do?',o:['Lets other agents use Hermes over MCP','Starts every configured server','Opens the catalog picker','Restarts the gateway'],a:0,why:'It flips the direction. Hermes becomes the server instead of the client.'},
+ {t:'mc',q:'A server exposes 40 tools and you use 3. Best move?',o:['<code>hermes mcp configure &lt;name&gt;</code> and switch off the rest','<code>hermes mcp remove &lt;name&gt;</code> and do without all 40','Raise the context window so all 40 tool schemas fit','Leave it alone, because unused tools cost nothing'],a:0,why:'Every tool schema goes into the prompt. Fewer tools means a smaller prompt and a faster first reply.'},
+ {t:'mc',q:'What does <code>hermes mcp serve</code> do?',o:['Lets other agents use Hermes over MCP','Starts every MCP server listed in your config','Opens the catalog picker so you can install one','Restarts the gateway with MCP tools switched on'],a:0,why:'It flips the direction. Hermes becomes the server instead of the client.'},
  {t:'build',q:'Install the n8n server from the approved catalog.',ans:['hermes','mcp','install','n8n'],x:['add','--url'],why:'<code>install</code> pulls a catalog entry by name. <code>add</code> is for servers you configure yourself.'},
- {t:'match',q:'Match the situation to the <code>mcp add</code> option.',p:[['local stdio program','--command'],['remote HTTP/SSE','--url'],['needs env var','--env KEY=VAL'],['known preset','--preset']]}
+ {t:'match',q:'Match the situation to the <code>mcp add</code> option.',p:[['program on your machine (stdio)','--command'],['remote HTTP/SSE','--url'],['needs env var','--env KEY=VAL'],['known preset','--preset']],why:'A stdio server is a program Hermes starts on your own machine, so it needs a <code>--command</code>. A remote server only needs its <code>--url</code>.'}
  ]},
 {id:'channels',name:'Channels',sector:'Sector 3 · The Net',
  what:'Channels are the messaging platforms the gateway connects to: Telegram, Discord, Slack, WhatsApp, Signal and more. <code>hermes send</code> pushes text to any of them from a script, with no model involved.',
  rig:'Run <code>hermes gateway setup</code>, connect a Telegram bot, and your agent is in your pocket. A backup script can then end with <code>hermes send -t telegram "backup done"</code> to tell you it finished.',
  pay:'You can reach your agent from your phone anywhere. Any script on your machine can notify you without extra services.',
- cmds:[['hermes gateway setup','Add or configure platforms'],['hermes gateway status','Is the gateway up?'],['hermes gateway restart','Restart after .env changes'],['hermes gateway run','Foreground (for WSL, Docker, Termux)'],['hermes send -t telegram "msg"','Push from a script'],['hermes tools --summary','Tools per platform']],
+ cmds:[['hermes gateway setup','Add or configure platforms'],['hermes gateway status','Is the gateway up?'],['hermes gateway install','Install the gateway as a background service (on systemd or launchd machines)'],['hermes gateway start','Start the installed service'],['hermes gateway restart','Restart after changing a platform token or platform settings'],['hermes gateway run','Run in the foreground (for WSL, Docker and Termux, which often have no service manager)'],['hermes send -t telegram "msg"','Push from a script'],['hermes tools --summary','Tools per platform']],
  qs:[
  {t:'build',q:'From a shell script, tell yourself on Telegram that the backup finished.',ans:['hermes','send','-t','telegram','"backup done"'],x:['chat','--deliver'],why:'<code>hermes send</code> reuses the gateway\'s credentials. For bot-token platforms the gateway does not even need to be running.'},
  {t:'tf',q:'<code>hermes send</code> runs the message through the model first.',a:false,why:'No model and no agent loop. It sends your text straight to the platform.'},
- {t:'mc',q:'You changed your bot token in <code>.env</code>. What next?',o:['<code>hermes gateway restart</code>','Nothing, it reloads by itself','<code>hermes cron tick</code>','<code>hermes skills update</code>'],a:0,why:'config.yaml reloads by itself, but .env is read at startup. Restart the gateway.'},
+ {t:'mc',q:'You changed your bot token in <code>.env</code>. What next?',o:['<code>hermes gateway restart</code>','Nothing, it reloads by itself','<code>hermes cron tick</code>','<code>hermes skills update</code>'],a:0,why:'The gateway logs in to Telegram with that token when it starts, so restart it to reconnect.'},
  {t:'mc',q:'You want Telegram to have fewer tools than the terminal, so phone replies stay fast. Which command?',o:['<code>hermes tools</code>','<code>hermes mcp catalog</code>','<code>hermes profile alias</code>','<code>hermes moa</code>'],a:0,why:'Tools are configured per platform. <code>--summary</code> shows what each one has.'},
  {t:'tf',q:'Inside WSL or Docker, the help recommends <code>hermes gateway run</code> in the foreground.',a:true,why:'Those environments often lack a normal service manager, so foreground mode is more reliable there.'},
- {t:'match',q:'Match the send target to where it lands.',p:[['telegram','home chat'],['telegram:-100123','a specific chat'],['discord:#ops','named channel'],['signal:+1555...','a phone number']]}
+ {t:'match',q:'Match the send target to where it lands.',p:[['telegram','home channel (your default chat)'],['telegram:-100123','a specific chat'],['discord:#ops','named channel'],['signal:+1555...','a phone number']],why:'A bare platform name goes to its home channel: the default chat you set for that platform. Add <code>:chat_id</code>, <code>:#channel</code> or a number to aim elsewhere.'}
  ]},
 {id:'webhooks',name:'Webhooks',sector:'Sector 3 · The Net',
  what:'Webhooks start the agent when an outside service POSTs to <code>/webhooks/&lt;name&gt;</code>. Each route has a prompt template that pulls fields from the payload, plus a delivery target. A fresh install has the webhook platform switched off.',
  rig:'Turn it on with <code>hermes gateway setup</code>. Then point GitHub at a route so every new issue gets a short summary on Discord, or have your CI post when a deploy finishes.',
  pay:'Cron runs on the clock and webhooks run on events. You hear about things the moment they happen, with no polling.',
- cmds:[['hermes webhook subscribe <name> --prompt "..."','Create a route'],['--deliver telegram','Where results go'],['--deliver-only','Skip the agent, send rendered text'],['--secret','HMAC secret (auto if omitted)'],['hermes webhook test <name>','Send a test POST'],['hermes webhook list','All routes']],
+ cmds:[['hermes webhook subscribe <name> --prompt "..."','Create a route'],['--deliver telegram','Where results go'],['--deliver-only','Skip the agent, send rendered text'],['--secret','Shared secret the sender signs each request with (HMAC). Made for you if omitted'],['http://<host>:8644/webhooks/<name>','The URL you give the sender. 8644 is the default port, and the sender must be able to reach it'],['hermes webhook test <name>','Send a test POST'],['hermes webhook list','All routes']],
  qs:[
- {t:'mc',q:'Cron or webhook for "tell me when my deploy finishes"?',o:['Webhook: the deploy is an event','Cron every minute','A skill','A profile'],a:0,why:'Events come to you. Polling every minute wastes runs and still lags.'},
- {t:'build',q:'Create a route named <code>deploys</code> that reports to Telegram.',ans:['hermes','webhook','subscribe','deploys','--deliver','telegram'],x:['cron','--no-agent'],why:'The URL becomes <code>/webhooks/deploys</code>. Add <code>--prompt</code> with payload fields like <code>{deployment.url}</code>.'},
+ {t:'mc',q:'Cron or webhook for "tell me when my deploy finishes"?',o:['Webhook: the deploy is an event','Cron: check the deploy every minute','A skill that looks when you ask','A profile kept just for deploys'],a:0,why:'Events come to you. Polling every minute wastes runs and still lags.'},
+ {t:'build',q:'Create a route named <code>deploys</code> that reports to Telegram.',ans:['hermes','webhook','subscribe','deploys','--deliver','telegram'],cw:3,x:['cron','--no-agent'],why:'The sender then POSTs to <code>http://&lt;host&gt;:8644/webhooks/deploys</code> (8644 is the default port). Add <code>--prompt</code> with payload fields like <code>{deployment.url}</code>.'},
  {t:'tf',q:'On a fresh install, webhooks work as soon as you subscribe a route.',a:false,why:'The webhook platform starts off. Enable it with <code>hermes gateway setup</code> first.'},
- {t:'mc',q:'What does <code>--secret</code> protect against?',o:['Strangers POSTing fake events to your route','Leaking your API keys','Too many tokens per turn','Overlapping cron jobs'],a:0,why:'The HMAC signature proves the payload came from the real sender.'},
+ {t:'mc',q:'What does <code>--secret</code> protect against?',o:['Strangers POSTing fake events to your route','Your provider API keys leaking into a payload','One event using too many tokens in a single turn','Two cron jobs firing at the same moment'],a:0,why:'The sender signs each request with the shared secret (an HMAC signature). Hermes checks it, which proves the payload came from the real sender.'},
  {t:'mc',q:'You want the payload text forwarded as-is, with no model. Which flag?',o:['<code>--deliver-only</code>','<code>--no-agent</code>','<code>--skills</code>','<code>--events</code>'],a:0,why:'<code>--deliver-only</code> is the webhook version of cron\'s <code>--no-agent</code>.'}
  ]},
 {id:'pairing',name:'Pairing',sector:'Sector 4 · Identity',
  what:'Pairing controls who can DM your bot. An unknown user gets a one-time code, and the bot will not serve them until you approve that code from your terminal.',
  rig:'A housemate wants to use your bot to add things to a shared shopping list. They DM it, get a code, tell you the code, and you approve it. When they move out, one command revokes access.',
  pay:'Your bot can reach your files and tools. Pairing means a stranger who finds its username gets nothing.',
- cmds:[['hermes pairing list','Pending + approved users'],['hermes pairing approve telegram <code>','Grant access'],['hermes pairing revoke','Remove a user'],['hermes pairing clear-pending','Wipe stale codes']],
+ cmds:[['hermes pairing list','Pending + approved users, with each user id'],['hermes pairing approve telegram <code>','Grant access'],['hermes pairing revoke <platform> <user_id>','Remove a user (the id comes from pairing list)'],['hermes pairing clear-pending','Wipe stale codes']],
  qs:[
  {t:'build',q:'Your housemate DMed the bot and got code <code>K7Q2XM</code>. Approve it.',ans:['hermes','pairing','approve','telegram','K7Q2XM'],x:['list','grant'],why:'Platform first, then the code.'},
  {t:'tf',q:'The person asking for access approves themselves by sending the code back to the bot.',a:false,why:'Only you can approve, from your terminal with <code>hermes pairing approve</code>. The code just tells you who is asking.'},
- {t:'mc',q:'A stranger found your bot and spammed it. Clean up the waiting codes.',o:['<code>hermes pairing clear-pending</code>','<code>hermes pairing revoke --all</code>','<code>hermes gateway stop</code>','Delete state.db'],a:0,why:'This clears codes that were never approved. Approved users are untouched.'},
- {t:'match',q:'Match the command.',p:[['list','see who has access'],['approve','grant'],['revoke','remove'],['clear-pending','wipe codes']]},
- {t:'mc',q:'Which platforms does <code>pairing approve</code> accept?',o:['telegram, discord, slack, whatsapp','Only telegram','Any URL','Email addresses'],a:0,why:'The help text names those four platforms.'}
+ {t:'mc',q:'A stranger found your bot and spammed it. Clean up the waiting codes.',o:['<code>hermes pairing clear-pending</code>','<code>hermes pairing revoke --all</code>','<code>hermes gateway stop</code>','<code>hermes sessions prune</code>'],a:0,why:'This clears codes that were never approved. Approved users are untouched.'},
+ {t:'match',q:'Match the command.',p:[['list','see who has access'],['approve','grant'],['revoke','remove'],['clear-pending','wipe codes']],why:'All four are <code>hermes pairing</code> subcommands. <code>revoke</code> needs the platform and the user id that <code>list</code> shows.'},
+ {t:'build',q:'Your housemate moved out. <code>hermes pairing list</code> shows their Telegram user id is <code>4821093</code>. Remove their access.',ans:['hermes','pairing','revoke','telegram','4821093'],x:['remove','K7Q2XM'],why:'Platform first, then the user id from <code>hermes pairing list</code>. The one-time code was only for approving.'}
  ]},
 {id:'profiles',name:'Profiles',sector:'Sector 4 · Identity',
- what:'A profile is a fully separate Hermes with its own config, keys, persona, skills, memory, sessions and gateway. A fresh install has one, called <code>default</code>. You can clone it, export it, and switch with <code>use</code>.',
+ what:'A profile is a fully separate Hermes with its own config, keys, persona, skills, memory, sessions and gateway. A fresh install has one, called <code>default</code>. You can clone it, export it, and switch with <code>use</code>. Creating a profile also creates a command with its name, so <code>lab chat</code> runs inside lab without switching (skip that with <code>--no-alias</code>).',
  rig:'Clone a <code>lab</code> profile to try a new model or a risky plugin. Or keep a <code>work</code> profile with work tools and a separate memory, so your two worlds never mix.',
  pay:'You get a sandbox. Break the experimental profile as much as you like and your everyday agent keeps working.',
- cmds:[['hermes profile list','All profiles'],['hermes profile create lab --clone','Copy config, .env, SOUL.md, skills'],['hermes profile use lab','Make lab the sticky default'],['hermes profile export <name>','Archive it'],['hermes gateway list','Gateway status per profile']],
+ cmds:[['hermes profile list','All profiles'],['hermes profile create lab --clone','Copy config, .env, SOUL.md, skills'],['hermes profile create lab --clone-all','Copy everything, including memory and other state'],['--no-skills','Create the profile with no bundled skills'],['--description "..."','A short note on what the profile is good at'],['hermes profile use lab','Make lab the sticky default'],['lab chat','Run one command inside lab without switching'],['hermes profile export <name>','Archive it'],['hermes gateway list','Gateway status per profile']],
  qs:[
- {t:'build',q:'Make a sandbox called <code>lab</code> that starts with your current config, keys, persona and skills.',ans:['hermes','profile','create','lab','--clone'],x:['--clone-all','use'],why:'<code>--clone</code> copies the setup files. <code>--clone-all</code> would also copy all state.'},
+ {t:'build',q:'Make a sandbox called <code>lab</code> that starts with your current config, keys, persona and skills.',ans:['hermes','profile','create','lab','--clone'],cw:3,x:['--clone-all','use'],why:'<code>--clone</code> copies the setup files. <code>--clone-all</code> would also copy all state.'},
  {t:'tf',q:'Memories you add in <code>lab</code> also show up in <code>default</code>.',a:false,why:'Profiles are isolated: separate memory, sessions and state.'},
- {t:'mc',q:'Done experimenting. How do you switch back to your main profile?',o:['<code>hermes profile use default</code>','<code>hermes profile delete default</code>','<code>hermes config unset profile</code>','Reinstall Hermes'],a:0,why:'<code>use</code> sets the sticky default.'},
- {t:'mc',q:'What does <code>--description</code> on a profile feed?',o:['The kanban orchestrator, which routes tasks by role','The Telegram bot bio','SOUL.md','The dashboard theme'],a:0,why:'Kanban hands tasks to profiles based on what each is good at.'},
- {t:'match',q:'Match the flag.',p:[['--clone','setup files only'],['--clone-all','full state copy'],['--no-skills','empty, no bundled skills'],['--no-alias','skip wrapper script']]}
+ {t:'mc',q:'Done experimenting. How do you switch back to your main profile?',o:['<code>hermes profile use default</code>','<code>hermes profile delete default</code>','<code>hermes config unset profile</code>','<code>hermes profile export default</code>'],a:0,why:'<code>use</code> sets the sticky default.'},
+ {t:'mc',q:'You want one quick chat in <code>lab</code> without changing your sticky default. What do you type?',o:['<code>lab chat</code>','<code>hermes profile use lab</code>','<code>hermes profile export lab</code>','<code>hermes gateway list</code>'],a:0,why:'Creating a profile also creates a command with its name. <code>hermes profile use lab</code> would change the sticky default.'},
+ {t:'match',q:'Match the flag.',p:[['--clone','setup files only'],['--clone-all','full state copy'],['--no-skills','empty, no bundled skills'],['--no-alias','no profile-name command']],why:'<code>--clone</code> copies config, .env, SOUL.md and skills. <code>--clone-all</code> copies the rest of the state too. <code>--no-alias</code> skips the command named after the profile.'}
  ]},
 {id:'config',name:'Config',sector:'Sector 5 · Root',
  what:'<code>config.yaml</code> holds behavior: model, toolsets, timezone, platforms, cron and compression. <code>hermes config get</code> and <code>set</code> read and write dotted keys. <code>check</code> and <code>migrate</code> handle upgrades.',
@@ -387,33 +448,33 @@ const UNITS=[
  qs:[
  {t:'build',q:'Print just the default model name.',ans:['hermes','config','get','model.default'],x:['show','set'],why:'Dotted keys reach into nested blocks.'},
  {t:'build',q:'Make cron jobs fire on New York time.',ans:['hermes','config','set','timezone','America/New_York'],x:['get','TZ='],why:'Cron schedules are read in the configured timezone.'},
- {t:'tf',q:'Changes to config.yaml are picked up without restarting the gateway.',a:true,why:'Config reloads by itself. .env changes are the ones that need a restart.'},
- {t:'mc',q:'After <code>hermes update</code>, how do you find new options the update added?',o:['<code>hermes config check</code>, then <code>migrate</code>','Delete config.yaml','Reinstall Hermes','<code>hermes logs update</code>'],a:0,why:'<code>check</code> reports and <code>migrate</code> writes the new keys.'},
- {t:'match',q:'config.yaml or .env?',p:[['timezone','config.yaml'],['OPENROUTER_API_KEY','.env'],['model.default','config.yaml'],['TELEGRAM_BOT_TOKEN','.env']]}
+ {t:'tf',q:'After <code>hermes config set</code> changes the model, the gateway uses the new model on the next message without a restart.',a:true,why:'Most settings are re-read on each turn. Platform connections are made at startup, so restart the gateway after changing those.'},
+ {t:'mc',q:'After <code>hermes update</code>, how do you find new options the update added?',o:['<code>hermes config check</code>, then <code>migrate</code>','<code>hermes config path</code>, then read the file','<code>hermes config unset</code> on every key','<code>hermes logs update</code> and read it all'],a:0,why:'<code>check</code> reports and <code>migrate</code> writes the new keys.'},
+ {t:'match',q:'config.yaml or .env?',p:[['timezone','config.yaml'],['OPENROUTER_API_KEY','.env'],['model.default','config.yaml'],['TELEGRAM_BOT_TOKEN','.env']],why:'Behavior goes in config.yaml. Secrets (keys and tokens) go in .env.'}
  ]},
 {id:'keys',name:'Keys',sector:'Sector 5 · Root',
  what:'API keys and tokens live in <code>~/.hermes/.env</code>, never in config.yaml. <code>hermes auth</code> pools several keys per provider and rotates between them. <code>hermes secrets</code> can pull keys from Bitwarden or 1Password at startup.',
  rig:'Put your provider key, for example <code>OPENROUTER_API_KEY</code>, and your <code>TELEGRAM_BOT_TOKEN</code> in .env. If you keep passwords in 1Password, use <code>hermes secrets op</code> so no key sits on disk.',
  pay:'Your keys stay out of config files you might share or commit. With a pool, one exhausted free-tier key does not stop your agent.',
- cmds:[['hermes config env-path','Where .env is'],['hermes auth add','Add a pooled key'],['hermes auth list','Pooled credentials'],['hermes auth reset <provider>','Clear exhaustion flags'],['hermes secrets bw','Bitwarden integration'],['hermes secrets op','1Password integration']],
+ cmds:[['hermes config env-path','Where .env is'],['hermes auth add <provider>','Add a pooled key for that provider'],['hermes auth list','Pooled credentials'],['hermes auth reset <provider>','Clear exhaustion flags'],['hermes secrets bw','Bitwarden integration'],['hermes secrets op','1Password integration']],
  qs:[
  {t:'tf',q:'You can paste your API key into config.yaml under <code>model:</code> and it is just as safe.',a:false,why:'Secrets belong in .env or a secret manager. config.yaml gets shared, backed up and committed far more often.'},
- {t:'mc',q:'One of your pooled keys hit its daily limit. What clears the "exhausted" flag?',o:['<code>hermes auth reset &lt;provider&gt;</code>','<code>hermes logout</code>','<code>hermes pairing revoke</code>','Edit state.db'],a:0,why:'<code>reset</code> clears exhaustion status for that provider\'s pool.'},
+ {t:'mc',q:'One of your pooled keys hit its daily limit. What clears the "exhausted" flag?',o:['<code>hermes auth reset &lt;provider&gt;</code>','<code>hermes auth list --clear-flags</code>','<code>hermes pairing clear-pending</code>','<code>hermes config unset auth</code>'],a:0,why:'<code>reset</code> clears exhaustion status for that provider\'s pool.'},
  {t:'build',q:'Print where the .env file lives.',ans:['hermes','config','env-path'],x:['path','show'],why:'<code>config path</code> is config.yaml. <code>env-path</code> is .env.'},
  {t:'mc',q:'You want keys pulled from 1Password at startup instead of stored in .env.',o:['<code>hermes secrets op</code>','<code>hermes auth add</code>','<code>hermes config set secrets</code>','<code>hermes import</code>'],a:0,why:'<code>hermes secrets</code> supports Bitwarden (<code>bw</code>) and 1Password (<code>op</code>).'},
- {t:'match',q:'Match the key to what stops working without it.',p:[['TELEGRAM_BOT_TOKEN','your Telegram bot'],['OPENROUTER_API_KEY','OpenRouter models'],['OLLAMA_API_KEY','Ollama Cloud models'],['FIRECRAWL_API_KEY','web page scraping']]}
+ {t:'match',q:'Match the key to what stops working without it.',p:[['TELEGRAM_BOT_TOKEN','your Telegram bot'],['OPENROUTER_API_KEY','OpenRouter models'],['OLLAMA_API_KEY','Ollama Cloud models'],['FIRECRAWL_API_KEY','web page scraping']],why:'Each key unlocks one service. The name tells you which: a bot token for a chat platform, a provider key for models, a tool key for a tool.'}
  ]},
 {id:'system',name:'System',sector:'Sector 5 · Root',
  what:'The system commands look after the install: <code>status</code>, <code>doctor</code>, <code>update</code>, <code>backup</code> and <code>import</code>, <code>security</code> (an OSV audit), <code>insights</code> (usage), <code>sessions prune</code>, and <code>dump</code> for support.',
- rig:'Make it a habit: back up, update, then run doctor. When something feels off, start with <code>hermes status</code>. Once a month, run <code>hermes security</code> to audit your plugins and MCP servers.',
- pay:'You can always undo. If an update breaks something, <code>hermes import</code> restores everything from your zip.',
- cmds:[['hermes status','Every component at a glance'],['hermes doctor','Config + dependency check'],['hermes update','Pull latest Hermes'],['hermes security','Audit venv, plugins, MCP (OSV.dev)'],['hermes insights','Usage analytics'],['hermes dashboard','Web dashboard']],
+ rig:'Make it a habit: back up (a full <code>hermes backup</code> zip), update, then run doctor. When something feels off, start with <code>hermes status</code>. Once a month, run <code>hermes security</code> to audit your plugins and MCP servers.',
+ pay:'Your data is always recoverable. If an update damages your settings or history, <code>hermes import</code> restores them from your zip. The Hermes code itself is reinstalled, not restored.',
+ cmds:[['hermes status','Every component at a glance'],['hermes doctor','Config + dependency check'],['hermes update','Pull latest Hermes'],['hermes security','Audit venv, plugins, MCP (OSV.dev). Long form: hermes security audit'],['hermes insights','Usage analytics'],['hermes dashboard','Web dashboard']],
  qs:[
- {t:'mc',q:'Safest order for an upgrade?',o:['backup → update → doctor','update → doctor → backup','doctor → update','update, then hope'],a:0,why:'Snapshot first so <code>hermes import</code> can roll you back.'},
- {t:'build',q:'Audit your plugins and MCP servers for known vulnerabilities.',ans:['hermes','security'],x:['doctor','audit','--fix'],why:'It checks the venv, plugins and MCP servers against OSV.dev.'},
+ {t:'mc',q:'Safest order for an upgrade?',o:['backup → update → doctor','update → doctor → backup','doctor → update → backup','update → backup → doctor'],a:0,why:'Back up first (a full <code>hermes backup</code> zip) so <code>hermes import</code> can restore your data. Doctor then checks the updated install.'},
+ {t:'build',q:'Audit your plugins and MCP servers for known vulnerabilities.',ans:['hermes','security'],alt:[['hermes','security','audit']],x:['doctor','audit','--fix'],why:'It checks the venv, plugins and MCP servers against OSV.dev. <code>hermes security audit</code> is the long form, and both are accepted.'},
  {t:'tf',q:'<code>hermes status</code> shows the state of all components in one place.',a:true,why:'That makes it a good first command when something feels off.'},
  {t:'mc',q:'You want to see which models and tools you used this month.',o:['<code>hermes insights</code>','<code>hermes dump</code>','<code>hermes logs -n 9999</code>','<code>hermes journey</code>'],a:0,why:'Insights is the usage view. Journey is the timeline of learned skills and memories.'},
- {t:'match',q:'Match the command.',p:[['dump','setup summary for support'],['checkpoints','prune saved rollbacks'],['sessions prune','trim old history'],['journey','skills + memories timeline']]}
+ {t:'match',q:'Match the command.',p:[['dump','setup summary for support'],['checkpoints','prune saved rollbacks'],['sessions prune','trim old history'],['journey','skills + memories timeline']],why:'All four are top-level commands, for example <code>hermes dump</code>. <code>dump</code> is the one to paste when you ask for help.'}
  ]}
 ];
 
@@ -421,12 +482,17 @@ const GROUP={files:'Basics',models:'Basics',logs:'Basics',cron:'Automation',skil
 
 /* ---------- state ---------- */
 const KEY='hermes-netrunner-v1';
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const fresh=()=>({xp:0,streak:0,last:'',dayXp:0,day:today(),lv:{},seen:{},unlockAll:false,sound:true});
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dstr(new Date());
+const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d)};
+const fresh=()=>({xp:0,streak:0,last:'',dayXp:0,day:today(),lv:{},seen:{},unlockAll:false,sound:true,intro:false});
 let S=fresh();
-function load(seed){try{const r=seed||JSON.parse(localStorage.getItem(KEY)||'null');if(r)S=Object.assign(fresh(),r)}catch(e){}if(S.day!==today()){S.day=today();S.dayXp=0}}
+/* A new day resets today's XP. A missed day ends the streak. Returns true when something changed. */
+function rollDay(){let ch=false;const t=today();if(S.day!==t){S.day=t;S.dayXp=0;ch=true}
+  if(S.streak>0&&S.last!==t&&S.last!==yesterday()){S.streak=0;ch=true}return ch}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const GOAL=30;
+function load(seed){try{const r=seed||JSON.parse(localStorage.getItem(KEY)||'null');if(r)S=Object.assign(fresh(),r)}catch(e){}if(rollDay())save()}
+const GOAL=20;
 
 /* ---------- sound ---------- */
 let AC=null;
@@ -434,189 +500,337 @@ function blip(kind){if(!S.sound)return;try{AC=AC||new (window.AudioContext||wind
   const seq=kind==='good'?[[660,0],[880,.08]]:kind==='bad'?[[220,0],[165,.1]]:kind==='win'?[[523,0],[659,.1],[784,.2],[1046,.3]]:[[740,0]];
   seq.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.08,t+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+.14);o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+.16)})}catch(e){}}
 
+/* ---------- build-the-command grader ---------- */
+/* grader:start */
+/* The Hermes CLI accepts options in any order, before or after positionals, so a built command is compared by
+   meaning: the positionals in order, plus the set of option groups. An option takes a value when the reference
+   answer puts a non-option token right after it, so a reference answer must never place a boolean flag directly
+   before a positional. The first `cw` tokens (the command words, 2 unless the question says otherwise) must
+   stay in front. `alt` lists other accepted commands that a reorder cannot express. */
+function parseCmd(tokens,ref,cw){
+  const takes=new Set();ref.forEach((t,i)=>{if(t[0]==='-'&&ref[i+1]!==undefined&&ref[i+1][0]!=='-')takes.add(t)});
+  const pos=[],opts=[];
+  for(let i=0;i<tokens.length;i++){const t=tokens[i];
+    if(t[0]!=='-'){pos.push(t);continue}
+    if(i<cw)return null;
+    if(takes.has(t)&&tokens[i+1]!==undefined&&tokens[i+1][0]!=='-')opts.push(t+' '+tokens[++i]);else opts.push(t)}
+  return JSON.stringify([pos,opts.sort()])}
+function buildOk(q,line){const cw=q.cw||2;
+  return [q.ans,...(q.alt||[])].some(a=>{const got=parseCmd(line,a,cw);return got!==null&&got===parseCmd(a,a,cw)})}
+/* grader:end */
+
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const firstSentence=h=>{const t=h.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>');const m=t.match(/^.*?[.:](\s|$)/);return (m?m[0]:t).trim().replace(/:$/,'.')};
-function toast(msg){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+function toast(msg,act){$$('.toast').forEach(t=>t.remove());
+  const t=document.createElement('div');t.className='toast';
+  const s=document.createElement('span');s.setAttribute('role','status');s.textContent=msg;t.appendChild(s);
+  if(act){const b=document.createElement('button');b.className='linkbtn';b.textContent=act.label;b.onclick=()=>{t.remove();act.fn()};t.appendChild(b)}
+  document.body.appendChild(t);setTimeout(()=>t.remove(),act?6000:4000)}
 const unlocked=i=>S.unlockAll||i===0||(S.lv[UNITS[i-1].id]||0)>0||(S.lv[UNITS[i].id]||0)>0;
 const nextIdx=()=>UNITS.findIndex((u,i)=>unlocked(i)&&!(S.lv[u.id]>0));
-let L=null,activeId=null;
+/* What the home page should point at: the next new section, or (when all are done) the lowest-level one to replay. */
+function homeTarget(){const nx=nextIdx();if(nx>=0)return {i:nx,replay:false};
+  let b=-1;UNITS.forEach((u,i)=>{const lv=S.lv[u.id]||0;if(lv<3&&(b<0||lv<(S.lv[UNITS[b].id]||0)))b=i});
+  return b>=0?{i:b,replay:true}:null}
+function lockedToast(i){blip('bad');
+  toast(`Finish ${UNITS[i-1].name} first to unlock ${UNITS[i].name}.`,{label:'Unlock all sections',fn:()=>{S.unlockAll=true;save();if(VIEW==='home')renderHome();else renderSide();toast('All 14 sections unlocked.')}})}
+let L=null,activeId=null,VIEW='boot';
 
-/* ---------- sidebar ---------- */
+/* ---------- sidebar and drawer ---------- */
 function renderSide(){
   $('#nav').innerHTML=UNITS.map((u,i)=>{const lv=S.lv[u.id]||0,lk=!unlocked(i);
-    return `<button class="${activeId===u.id?'on':''} ${lk?'locked':''}" data-i="${i}" aria-current="${activeId===u.id?'page':'false'}">${svg(u.id)}<span>${u.name}</span><span class="st ${lv?'done':''}">${lv?lv+'/3':lk?'':'·'}</span></button>`}).join('');
-  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{$('#app').classList.remove('open');openUnit(+b.dataset.i)});
+    const st=lv?`<span class="st done">${svg('check')}${lv}/3</span>`:lk?`<span class="st">${svg('lock')}</span>`:'<span class="st new">new</span>';
+    return `<button class="${activeId===u.id?'on':''} ${lk?'locked':''}" data-i="${i}" aria-current="${activeId===u.id?'page':'false'}" aria-label="${u.name}: ${lv?'level '+lv+' of 3':lk?'locked':'not started'}">${svg(u.id)}<span>${u.name}</span>${st}</button>`}).join('');
+  $$('#nav button').forEach(b=>b.onclick=()=>navGo(+b.dataset.i));
   const done=UNITS.filter(u=>S.lv[u.id]>0).length;
   $('#sys').innerHTML=`<span class="h">Progress</span><span>Sections: <b>${done}/14</b></span><span>Streak: <b>${S.streak} day${S.streak===1?'':'s'}</b></span><span>Today: <b class="${S.dayXp>=GOAL?'ok':''}">${S.dayXp}/${GOAL} XP</b></span>`;
   $('#sndBtn').innerHTML=svg(S.sound?'vol':'mute')+(S.sound?'SOUND':'MUTED');
 }
+/* The sidebar follows the page you are on: it switches the reference while you read it, and starts lessons otherwise. */
+function navGo(i){
+  if(VIEW==='ref'){closeDrawer();return openRef(i)}
+  if(!unlocked(i))return lockedToast(i);
+  closeDrawer();leaveLesson(()=>openUnit(i));
+}
 $('#sndBtn').onclick=()=>{S.sound=!S.sound;save();renderSide();blip('tap')};
-$('#scrim').onclick=()=>$('#app').classList.remove('open');
-const menuBtn=()=>`<button class="iconbtn menu" id="menuBtn" aria-label="Open sections">${svg('menu')}</button>`;
-const bindMenu=()=>{const m=$('#menuBtn');if(m)m.onclick=()=>$('#app').classList.add('open')};
+const drawerOpen=()=>$('#app').classList.contains('open');
+function openDrawer(){$('#app').classList.add('open');const m=$('#menuBtn');if(m)m.setAttribute('aria-expanded','true');$('#sideClose').focus()}
+function closeDrawer(refocus){if(!drawerOpen())return;$('#app').classList.remove('open');const m=$('#menuBtn');if(m){m.setAttribute('aria-expanded','false');if(refocus)m.focus()}}
+$('#scrim').onclick=()=>closeDrawer(true);
+$('#sideClose').innerHTML=svg('x');
+$('#sideClose').onclick=()=>closeDrawer(true);
+const menuBtn=()=>`<button class="iconbtn menu" id="menuBtn" aria-label="Open sections" aria-expanded="false">${svg('menu')}</button>`;
+const setBtn=()=>`<button class="topbtn" id="setBtn" aria-label="Help and settings">${svg('config')}<span>Help &amp; settings</span></button>`;
+function bindTop(){const m=$('#menuBtn');if(m)m.onclick=openDrawer;const s=$('#setBtn');if(s)s.onclick=()=>openSettings()}
+
+/* ---------- overlay (briefing peek, help and settings) ---------- */
+let ovlBack='';
+const ovlOpen=()=>!$('#ovl').hidden;
+function openOvl(title,html,backId){ovlBack=backId||'';$('#ovlT').textContent=title;$('#ovlB').innerHTML=html;$('#ovl').hidden=false;$('#app').inert=true;$('#ovlB').scrollTop=0;$('#ovlX').focus()}
+function closeOvl(){if(!ovlOpen())return;$('#ovl').hidden=true;$('#app').inert=false;$('#ovlB').innerHTML='';const b=ovlBack&&document.getElementById(ovlBack);ovlBack='';if(b)b.focus()}
+$('#ovlX').innerHTML=svg('x');
+$('#ovlX').onclick=closeOvl;
+$('#ovl').onclick=e=>{if(e.target.id==='ovl')closeOvl()};
+const HOWTO=`Each section is a short briefing followed by 5 or 6 challenges. You have 5 hearts per lesson. A wrong answer costs one, and the question comes back once at the end. Finishing a section unlocks the next one and earns XP: 10, plus 5 for a perfect lesson, plus 1 per heart left. Reach ${GOAL} XP in a day to keep your streak. Replaying a section raises its level, up to 3, with the same questions in a new order.`;
+function openSettings(focusReset){
+  openOvl('Help and settings',`<div class="brief">
+    <div class="panel"><h3>How it works</h3><p>${HOWTO}</p></div>
+    <div class="panel"><h3>Keyboard</h3><div class="tblwrap"><table class="ref">
+      <tr><td>1 2 3 4</td><td>Pick an answer. In a match, pick on the left, then 1 to 4 again (or Q W E R) for the right</td></tr>
+      <tr><td>Enter</td><td>Check, continue or start. On a command token, Enter places it</td></tr>
+      <tr><td>Ctrl+Enter</td><td>Check the command you built</td></tr>
+      <tr><td>Backspace</td><td>Remove the last token from a command</td></tr>
+      <tr><td>Esc</td><td>Close a panel, or leave the lesson (asks first once you have answered something)</td></tr>
+      <tr><td>F11</td><td>Full screen (desktop app)</td></tr></table></div></div>
+    <div class="panel"><h3>Settings</h3><div class="setrow"><button class="btn ghost" id="setSound"></button><button class="btn ghost" id="setUnlock"></button></div></div>
+    <div class="panel"><h3>Reset</h3><p>Erases XP, streak and every section level on this computer.</p><div class="setrow" id="resetRow"><button class="btn ghost" id="setReset">Reset progress</button></div></div>
+  </div>`,'setBtn');
+  const paint=()=>{$('#setSound').textContent='Sound: '+(S.sound?'on':'off');$('#setUnlock').textContent=S.unlockAll?'Lock to course order':'Unlock all sections'};paint();
+  $('#setSound').onclick=()=>{S.sound=!S.sound;save();renderSide();paint();blip('tap')};
+  $('#setUnlock').onclick=()=>{S.unlockAll=!S.unlockAll;save();paint();if(VIEW==='home')renderHome();else if(VIEW==='ref')openRef(UNITS.findIndex(u=>u.id===activeId));else renderSide();$('#app').inert=true};
+  /* Two separate steps: Cancel appears where the first button was, and the erase button ignores the first 600 ms, so a double-click cannot erase anything. */
+  $('#setReset').onclick=()=>{const at=performance.now();
+    $('#resetRow').innerHTML='<button class="btn ghost" id="resetNo">Cancel</button><span class="warn" role="alert">Erase all progress? This cannot be undone.</span><button class="btn no" id="resetYes">Erase everything</button>';
+    $('#resetNo').onclick=()=>openSettings(true);$('#resetNo').focus();
+    $('#resetYes').onclick=()=>{if(performance.now()-at<600)return;S=fresh();save();closeOvl();renderHome();toast('Progress erased.')}};
+  if(focusReset)$('#setReset').focus();
+}
 
 /* ---------- home ---------- */
 function renderHome(){
-  L=null;activeId=null;renderSide();
-  $('#top').innerHTML=`${menuBtn()}<h1>Course</h1>`;bindMenu();
+  const from=VIEW;L=null;activeId=null;VIEW='home';disarmLeave();if(rollDay())save();renderSide();
+  $('#top').innerHTML=`${menuBtn()}<h1>Course</h1>${setBtn()}`;bindTop();
   $('#sheet').hidden=true;
-  const nx=nextIdx(),done=UNITS.filter(u=>S.lv[u.id]>0).length,pct=Math.min(100,S.dayXp/GOAL*100);
+  const tg=homeTarget(),done=UNITS.filter(u=>S.lv[u.id]>0).length,pct=Math.min(100,S.dayXp/GOAL*100),started=done>0||S.xp>0,all=done===UNITS.length;
+  const cta=!tg?'':tg.replay?`Replay ${UNITS[tg.i].name} for level ${(S.lv[UNITS[tg.i].id]||0)+1}`:started?`Continue: ${UNITS[tg.i].name}`:`Start ${UNITS[tg.i].name}`;
+  const goalLine=S.dayXp>=GOAL?'Daily goal met. Come back tomorrow to extend your streak.':`Reach ${GOAL} XP in a day to keep your streak: ${GOAL-S.dayXp} to go today.`;
   $('#scroll').innerHTML=`<div class="pane">
     <div class="tabs" role="tablist"><button class="on" role="tab" aria-selected="true">Lessons</button><button role="tab" aria-selected="false" id="refTab">Reference</button></div>
+    ${!S.intro&&!started?`<div class="panel intro" id="intro"><h3>How it works</h3><p>${HOWTO}</p><button class="linkbtn" id="introOk">Got it, hide this</button></div>`:''}
+    ${all?`<div class="panel fin" id="fin"><h3>Course complete</h3><p>${tg?'You have finished all 14 sections. Replaying a section raises its level (up to 3): the same questions, in a new order.':'Every section is at level 3. There is nothing left to unlock, and you can replay any section to stay sharp.'}</p></div>`:''}
     <div class="stats">
       <div class="statc ${S.dayXp>=GOAL?'goal-done':''}"><div class="h">Daily goal</div><div class="v">${S.dayXp}<small> / ${GOAL} XP</small></div><div class="meter"><i style="width:${pct}%"></i></div></div>
       <div class="statc"><div class="h">Streak</div><div class="v">${S.streak}<small> day${S.streak===1?'':'s'}</small></div></div>
       <div class="statc"><div class="h">Total XP</div><div class="v">${S.xp}</div></div>
       <div class="statc"><div class="h">Sections</div><div class="v">${done}<small> / 14</small></div><div class="meter"><i style="width:${done/14*100}%"></i></div></div>
     </div>
+    <div class="ctarow">${tg?`<button class="btn" id="cta">${cta}</button>`:''}<p class="rule" id="goalRule">${goalLine}</p></div>
     <h2 class="sec">${svg('clock')}Lessons <span class="ct">(14)</span></h2>
     <div class="cards">${UNITS.map((u,i)=>{const lv=S.lv[u.id]||0,lk=!unlocked(i);
-      const st=lv?`<span class="chip ok">level ${lv}/3</span>`:i===nx?'<span class="chip next">up next</span>':lk?'<span class="chip lock">locked</span>':'<span class="chip">ready</span>';
-      return `<div class="ucard ${lk?'locked':''}">
-        <div class="body"><div class="r1"><span class="nm">${u.name.toLowerCase()}</span>${st}<span class="chip">${GROUP[u.id].toLowerCase()}</span><span class="chip">${u.qs.length} challenges</span><span class="pips" aria-label="level ${lv} of 3">${[1,2,3].map(n=>`<i class="${lv>=n?'on':''}"></i>`).join('')}</span></div>
+      const st=lv?`<span class="chip ok">level ${lv}/3</span>`:lk?'<span class="chip lock">locked</span>':'<span class="chip">ready</span>';
+      const up=tg&&i===tg.i?`<span class="chip next">${tg.replay?'up next: replay for level '+(lv+1):'up next'}</span>`:'';
+      return `<div class="ucard ${lk?'locked':'open'}" data-card="${i}">
+        <div class="body"><div class="r1"><span class="nm">${u.name.toLowerCase()}</span>${st}${up}<span class="chip">${GROUP[u.id].toLowerCase()}</span><span class="chip">${u.qs.length} challenges</span><span class="pips" aria-label="level ${lv} of 3">${[1,2,3].map(n=>`<i class="${lv>=n?'on':''}"></i>`).join('')}</span></div>
         <div class="r2">${esc(firstSentence(u.what))}</div></div>
-        <div class="acts"><button class="act" data-ref="${i}" aria-label="${u.name} reference" title="Reference">${svg('book')}</button><button class="act go" data-go="${i}" aria-label="Start ${u.name}" title="${lk?'Locked':'Start'}">${svg(lk?'lock':'play')}</button></div>
+        <div class="acts"><button class="act" data-ref="${i}" aria-label="${u.name} reference">${svg('book')}<span>Reference</span></button><button class="act ${lk?'lk':'go'}" data-go="${i}" aria-label="${lk?u.name+' is locked':(lv?'Replay ':'Start ')+u.name}">${svg(lk?'lock':'play')}<span>${lk?'Locked':lv?'Replay':'Start'}</span></button></div>
       </div>`}).join('')}</div>
     <div class="foot"><span>Covers a fresh Hermes Agent install · v0.18 command set · unofficial</span>
       <span><button class="linkbtn" id="unlockBtn">${S.unlockAll?'Lock to course order':'Unlock all sections'}</button> · <button class="linkbtn" id="resetBtn">Reset progress</button></span></div>
   </div>`;
   $('#scroll').scrollTop=0;
-  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openUnit(+b.dataset.go));
-  document.querySelectorAll('[data-ref]').forEach(b=>b.onclick=()=>openRef(+b.dataset.ref));
+  /* The whole card starts the lesson; clicks on its two buttons are handled by the buttons themselves. */
+  $$('[data-card]').forEach(c=>c.onclick=e=>{if(e.target.closest('.act'))return;openUnit(+c.dataset.card)});
+  $$('[data-go]').forEach(b=>b.onclick=()=>openUnit(+b.dataset.go));
+  $$('[data-ref]').forEach(b=>b.onclick=()=>openRef(+b.dataset.ref));
   $('#refTab').onclick=()=>openRef(0);
+  if(tg)$('#cta').onclick=()=>openUnit(tg.i);
+  const io=$('#introOk');if(io)io.onclick=()=>{S.intro=true;save();$('#intro').remove()};
   $('#unlockBtn').onclick=()=>{S.unlockAll=!S.unlockAll;save();renderHome();toast(S.unlockAll?'All 14 sections unlocked.':'Course order restored.')};
-  let arm=false;$('#resetBtn').onclick=e=>{if(!arm){arm=true;e.target.textContent='Click again to erase progress';setTimeout(()=>{arm=false;const b=$('#resetBtn');if(b)b.textContent='Reset progress'},3000);return}
-    S=fresh();save();renderHome();toast('Progress erased.')};
+  $('#resetBtn').onclick=()=>{openSettings();$('#setReset').click()};
+  if(from==='lesson'&&tg)$('#cta').focus({preventScroll:true});
 }
 
+/* Each argument stays on one line, so a narrow table breaks between arguments and never inside a --flag.
+   Only a long URL or path (over 28 characters) may wrap, so it cannot push the table wider than the window. */
+const cmdHTML=c=>c.split(' ').map(t=>`<span class="${t.length>28?'brk':'nw'}">${esc(t)}</span>`).join(' ');
 function briefHTML(u){return `<div class="brief">
   <div class="panel"><h3>What it is</h3><p>${u.what}</p></div>
   <div class="panel"><h3>How you would use it</h3><p>${u.rig}</p></div>
   <div class="panel pay"><h3>Why it helps</h3><p>${u.pay}</p></div>
-  <div class="panel"><h3>Commands</h3><div class="tblwrap"><table class="ref">${u.cmds.map(c=>`<tr><td>${esc(c[0])}</td><td>${c[1]}</td></tr>`).join('')}</table></div></div>
+  <div class="panel"><h3>Commands</h3><div class="tblwrap"><table class="ref">${u.cmds.map(c=>`<tr><td>${cmdHTML(c[0])}</td><td>${c[1]}</td></tr>`).join('')}</table></div></div>
 </div>`}
 
 function openRef(i){
-  L=null;const u=UNITS[i];activeId=u.id;renderSide();$('#sheet').hidden=true;
-  $('#top').innerHTML=`${menuBtn()}<h1>Reference · ${u.name}</h1>`;bindMenu();
+  L=null;VIEW='ref';disarmLeave();const u=UNITS[i],lv=S.lv[u.id]||0,lk=!unlocked(i);activeId=u.id;renderSide();$('#sheet').hidden=true;
+  $('#top').innerHTML=`${menuBtn()}<h1>Reference · ${u.name}</h1>${setBtn()}`;bindTop();
   $('#scroll').innerHTML=`<div class="pane">
     <div class="tabs" role="tablist"><button role="tab" aria-selected="false" id="lessonsTab">Lessons</button><button class="on" role="tab" aria-selected="true">Reference</button></div>
     <div class="tabs" style="flex-wrap:wrap;width:auto">${UNITS.map((x,j)=>`<button class="${j===i?'on':''}" data-r="${j}">${x.name}</button>`).join('')}</div>
-    <h2 class="utitle">${u.name}</h2>${briefHTML(u)}</div>`;
+    <h2 class="utitle">${u.name}</h2>
+    <div class="ctarow">${lk?`<p class="rule" id="refLocked">Lesson locked: finish ${UNITS[i-1].name} first. You can still read the reference.</p>`:`<button class="btn" id="refGo">${lv?'Replay lesson':'Start lesson'}</button><p class="rule">${u.qs.length} challenges${lv?' · level '+lv+'/3':''}</p>`}</div>
+    ${briefHTML(u)}</div>`;
   $('#scroll').scrollTop=0;
   $('#lessonsTab').onclick=renderHome;
-  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>openRef(+b.dataset.r));
+  const g=$('#refGo');if(g)g.onclick=()=>openUnit(i);
+  $$('[data-r]').forEach(b=>b.onclick=()=>openRef(+b.dataset.r));
 }
 
 /* ---------- lesson engine ---------- */
 function openUnit(i){
   const u=UNITS[i];
-  if(!unlocked(i)){toast(`Finish ${UNITS[i-1].name} first, or unlock all sections from the course page.`);blip('bad');return}
-  L={u,i,queue:shuffle(u.qs.map((q,k)=>({...q,k}))),done:0,hearts:5,mistakes:0,retried:new Set(),stage:'brief'};
+  if(!unlocked(i))return lockedToast(i);
+  VIEW='lesson';disarmLeave();closeDrawer();
+  L={u,i,queue:shuffle(u.qs.map((q,k)=>({...q,k}))),done:0,hearts:5,mistakes:0,retried:new Set(),missed:[],stage:'brief',lockUntil:0,endAction:renderHome};
   L.total=L.queue.length;activeId=u.id;renderSide();
-  $('#top').innerHTML=`${menuBtn()}<div class="ltop"><button class="iconbtn" id="quitBtn" aria-label="Leave lesson">${svg('x')}</button><div class="bar" role="progressbar" aria-label="Lesson progress"><i id="prog"></i></div><div class="hearts" id="hearts" aria-label="Hearts"></div></div>`;
-  bindMenu();$('#quitBtn').onclick=renderHome;
+  $('#top').innerHTML=`${menuBtn()}<div class="ltop"><button class="iconbtn" id="quitBtn" aria-label="Leave lesson" title="Leave lesson (Esc)">${svg('x')}</button><div class="bar" role="progressbar" aria-label="Lesson progress"><i id="prog"></i></div><div class="hearts" id="hearts" aria-label="Hearts"></div><button class="topbtn" id="briefBtn" aria-label="Show the briefing" hidden>${svg('book')}<span>Briefing</span></button></div>`;
+  bindTop();$('#quitBtn').onclick=()=>leaveLesson(renderHome);
+  $('#briefBtn').onclick=()=>openOvl('Briefing · '+u.name,briefHTML(u),'briefBtn');
   $('#sheet').hidden=false;renderBrief();
 }
+/* Leaving a lesson that has answers in it takes two steps: the first shows a notice, the second (within 4 s) leaves. */
+let leaveArm=false,leaveTimer=0;
+function disarmLeave(){leaveArm=false;clearTimeout(leaveTimer);const n=$('#leaveNote');n.hidden=true;n.textContent=''}
+function leaveLesson(then){
+  const risky=L&&(L.stage==='ask'||L.stage==='fb')&&(L.done>0||L.mistakes>0);
+  if(!risky||leaveArm){disarmLeave();return then()}
+  leaveArm=true;const n=$('#leaveNote');n.textContent='Leave this lesson? Your progress in it will be lost. Press Esc or click again to leave.';n.hidden=false;
+  leaveTimer=setTimeout(disarmLeave,4000);
+}
 function setBar(){$('#prog').style.width=(L.done/L.total*100)+'%';$('#hearts').innerHTML=[0,1,2,3,4].map(n=>`<span class="${n<L.hearts?'':'gone'}">${HEART}</span>`).join('');$('#hearts').setAttribute('aria-label',L.hearts+' of 5 hearts')}
-function sheet(state,html,label,cls,enabled=true){$('#sheet').className='sheet '+(state||'');$('#verdict').innerHTML=html||'';const b=$('#mainBtn');b.textContent=label;b.className='btn '+(cls||'');b.disabled=!enabled}
-function body(h){$('#scroll').innerHTML=`<div class="lesson">${h}</div>`;$('#scroll').scrollTop=0}
+function sheet(state,html,label,cls,enabled=true,hint=''){$('#sheet').className='sheet '+(state||'');$('#verdict').innerHTML=html||'';$('#keyhint').textContent=hint;const b=$('#mainBtn');b.textContent=label;b.className='btn '+(cls||'');b.disabled=!enabled}
+/* Every lesson screen puts focus on its heading, so Tab starts at the first answer instead of the sidebar. */
+function body(h){$('#scroll').innerHTML=`<div class="lesson">${h}</div>`;$('#scroll').scrollTop=0;const f=$('#scroll [data-focus]');if(f)f.focus({preventScroll:true})}
+/* Feedback and end screens ignore the main button for a moment, so a double-click or a held Enter cannot skip them. */
+function enterFb(){L.stage='fb';L.lockUntil=performance.now()+400;$('#mainBtn').focus({preventScroll:true})}
+function noteMiss(q,answer){if(!L.missed.some(m=>m.k===q.k))L.missed.push({k:q.k,q:q.q,a:answer,why:q.why||''})}
+/* After a check the sheet grows. Scroll inside #scroll (container maths only) so the correct option, and the picked one if both fit, stay in view. */
+function reveal(){const sc=$('#scroll'),r=sc.querySelector('.opt.right'),w=sc.querySelector('.opt.wrong');if(!r)return;
+  const box=sc.getBoundingClientRect(),span=el=>{const t=el.getBoundingClientRect().top-box.top+sc.scrollTop;return [t,t+el.offsetHeight]};
+  let [top,bot]=span(r);
+  if(w){const [wt,wb]=span(w);if(Math.max(bot,wb)-Math.min(top,wt)+16<=sc.clientHeight){top=Math.min(top,wt);bot=Math.max(bot,wb)}}
+  if(bot+8>sc.scrollTop+sc.clientHeight)sc.scrollTop=bot+8-sc.clientHeight;
+  if(top-8<sc.scrollTop)sc.scrollTop=Math.max(0,top-8)}
 
 function renderBrief(){
-  const u=L.u,lv=S.lv[u.id]||0;setBar();L.stage='brief';
-  body(`<p class="kicker">${GROUP[u.id]} · section ${L.i+1} of 14${lv?' · level '+lv+'/3':''}</p><h2 class="utitle">${u.name}</h2>${briefHTML(u)}`);
-  sheet('',`<p class="why">${L.total} challenges · 5 hearts · missed questions come back at the end</p>`,'Start','',true);
+  const u=L.u,lv=S.lv[u.id]||0;setBar();L.stage='brief';$('#briefBtn').hidden=true;
+  body(`<p class="kicker">${GROUP[u.id]} · section ${L.i+1} of 14${lv?' · level '+lv+'/3':''}</p><h2 class="utitle" tabindex="-1" data-focus>${u.name}</h2>${briefHTML(u)}`);
+  sheet('',`<p class="why">${L.total} challenges · 5 hearts · missed questions come back at the end</p>`,'Start','',true,'Enter starts · Esc leaves');
 }
 function next(){
   if(L.hearts<=0)return endFail();
   if(!L.queue.length)return endWin();
-  L.cur=L.queue.shift();L.answer=null;L.stage='ask';setBar();
+  L.cur=L.queue.shift();L.answer=null;L.stage='ask';setBar();$('#briefBtn').hidden=false;
   const q=L.cur;
-  const kick={mc:'Choose one',tf:'True or false',build:'Build the command',match:'Match the pairs'}[q.t];
-  let h=`<p class="kicker">${kick}${L.retried.has(q.k)?' · second try':''}</p><h2 class="q">${q.q}</h2>`;
+  const kick={mc:'Choose one',tf:'True or false',build:'Build the command',match:'Match the pairs · every second miss costs a heart'}[q.t];
+  const hint={mc:'Keys 1 to 4 choose · Enter checks · Esc leaves',tf:'Keys 1 and 2 choose · Enter checks · Esc leaves',build:'Enter on a token places it · Backspace removes the last · Ctrl+Enter checks',match:'Keys 1 to 4 pick on the left, then 1 to 4 on the right · Esc leaves'}[q.t];
+  let h=`<p class="kicker">${kick}${L.retried.has(q.k)?' · second try':''}</p><h2 class="q" tabindex="-1" data-focus>${q.q}</h2>`;
   if(q.t==='mc'){h+=`<div class="opts" role="radiogroup">${shuffle(q.o.map((_,j)=>j)).map((j,n)=>`<button class="opt" role="radio" aria-checked="false" data-j="${j}"><span class="k">${n+1}</span><span>${q.o[j]}</span></button>`).join('')}</div>`}
   if(q.t==='tf'){h+=`<div class="opts tf" role="radiogroup"><button class="opt" role="radio" aria-checked="false" data-j="1"><span class="k">1</span><span>True</span></button><button class="opt" role="radio" aria-checked="false" data-j="0"><span class="k">2</span><span>False</span></button></div>`}
   if(q.t==='build'){L.bank=shuffle([...q.ans,...(q.x||[])]).map((w,id)=>({w,id}));L.line=[];h+=`<div class="term" id="term" aria-live="polite"></div><div class="bank" id="bank">${L.bank.map(b=>`<button class="tok" data-id="${b.id}">${esc(b.w)}</button>`).join('')}</div>`}
   if(q.t==='match'){const A=shuffle(q.p.map((p,j)=>j)),B=shuffle(q.p.map((p,j)=>j));L.pick=null;L.matched=0;
-    h+=`<div class="match">${A.map((j,n)=>`<button class="opt" data-side="l" data-j="${j}">${q.p[j][0]}</button><button class="opt" data-side="r" data-j="${B[n]}">${q.p[B[n]][1]}</button>`).join('')}</div>`}
-  body(h);sheet('','','Check','',false);
-  if(q.t==='mc'||q.t==='tf')document.querySelectorAll('.opts .opt').forEach(b=>b.onclick=()=>{if(L.stage!=='ask')return;document.querySelectorAll('.opts .opt').forEach(x=>{x.classList.remove('sel');x.setAttribute('aria-checked','false')});b.classList.add('sel');b.setAttribute('aria-checked','true');L.answer=+b.dataset.j;$('#mainBtn').disabled=false;blip('tap')});
+    h+=`<div class="match">${A.map((j,n)=>`<button class="opt" data-side="l" data-j="${j}" aria-pressed="false"><span class="k">${n+1}</span><span>${q.p[j][0]}</span></button><button class="opt" data-side="r" data-j="${B[n]}" aria-pressed="false"><span class="k">${n+1}</span><span>${q.p[B[n]][1]}</span></button>`).join('')}</div>`}
+  body(h);sheet('','','Check','',false,hint);
+  if(q.t==='mc'||q.t==='tf')$$('.opts .opt').forEach(b=>b.onclick=()=>{if(L.stage!=='ask')return;$$('.opts .opt').forEach(x=>{x.classList.remove('sel');x.setAttribute('aria-checked','false')});b.classList.add('sel');b.setAttribute('aria-checked','true');L.answer=+b.dataset.j;$('#mainBtn').disabled=false;blip('tap')});
   if(q.t==='build')bindBuild();
   if(q.t==='match')bindMatch();
 }
 function bindBuild(){
-  const draw=()=>{$('#term').innerHTML=L.line.length?'<span class="ps">$</span>'+L.line.map(id=>`<button class="tok" data-id="${id}">${esc(L.bank[id].w)}</button>`).join(''):'';
-    document.querySelectorAll('#bank .tok').forEach(t=>t.classList.toggle('used',L.line.includes(+t.dataset.id)));
-    document.querySelectorAll('#term .tok').forEach(t=>t.onclick=()=>{if(L.stage!=='ask')return;L.line=L.line.filter(x=>x!==+t.dataset.id);draw();blip('tap')});
+  const draw=()=>{$('#term').innerHTML=L.line.length?'<span class="ps">$</span>'+L.line.map(id=>`<button class="tok" data-id="${id}" aria-label="Remove ${esc(L.bank[id].w).replace(/"/g,'&quot;')}">${esc(L.bank[id].w)}</button>`).join(''):'';
+    $$('#bank .tok').forEach(t=>t.classList.toggle('used',L.line.includes(+t.dataset.id)));
+    $$('#term .tok').forEach(t=>t.onclick=()=>{if(L.stage!=='ask')return;L.line=L.line.filter(x=>x!==+t.dataset.id);draw();blip('tap');focusFree()});
     $('#mainBtn').disabled=!L.line.length};
-  document.querySelectorAll('#bank .tok').forEach(t=>t.onclick=()=>{if(L.stage!=='ask')return;const id=+t.dataset.id;if(!L.line.includes(id)){L.line.push(id);draw();blip('tap')}});
+  /* A placed token is hidden, which would drop focus to the page. Move it to the next free token (or to Check). */
+  const focusFree=()=>{const f=$('#bank .tok:not(.used)')||$('#mainBtn');f.focus({preventScroll:true})};
+  $$('#bank .tok').forEach(t=>t.onclick=()=>{if(L.stage!=='ask')return;const id=+t.dataset.id;if(!L.line.includes(id)){L.line.push(id);draw();blip('tap');focusFree()}});
+  L.popTok=()=>{if(!L.line.length)return;L.line.pop();draw();blip('tap')};
   draw();
 }
 function bindMatch(){
-  const q=L.cur;
-  document.querySelectorAll('.match .opt').forEach(b=>b.onclick=()=>{
-    if(b.classList.contains('ok'))return;
-    if(!L.pick||L.pick.dataset.side===b.dataset.side){document.querySelectorAll('.match .opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');L.pick=b;blip('tap');return}
-    const a=L.pick;L.pick=null;a.classList.remove('sel');
-    if(a.dataset.j===b.dataset.j){a.classList.add('ok');b.classList.add('ok');L.matched++;blip('good');
-      if(L.matched===q.p.length){L.stage='fb';L.done++;setBar();sheet('good','<h4>All matched</h4>','Continue','ok')}}
-    else{[a,b].forEach(x=>{x.classList.remove('bad');void x.offsetWidth;x.classList.add('bad')});blip('bad')}
+  const q=L.cur;let misses=0;
+  $$('.match .opt').forEach(b=>b.onclick=()=>{
+    if(L.stage!=='ask'||b.disabled)return;
+    if(!L.pick||L.pick.dataset.side===b.dataset.side){$$('.match .opt').forEach(x=>{x.classList.remove('sel');x.setAttribute('aria-pressed','false')});b.classList.add('sel');b.setAttribute('aria-pressed','true');L.pick=b;blip('tap');return}
+    const a=L.pick;L.pick=null;a.classList.remove('sel');a.setAttribute('aria-pressed','false');
+    /* Grade by the right-hand text, not the pair index: two pairs may share the same right-hand label. */
+    if(q.p[+a.dataset.j][1]===q.p[+b.dataset.j][1]){[a,b].forEach(x=>{x.classList.remove('bad');x.classList.add('ok');x.disabled=true});L.matched++;blip('good');
+      if(L.matched===q.p.length){L.done++;setBar();sheet('good',`<h4>All matched</h4>${q.why?`<p class="why">${q.why}</p>`:''}`,'Continue','ok',true,'Enter continues');enterFb()}
+      else $('#verdict').innerHTML=`<p class="why">Matched. ${q.p.length-L.matched} to go.</p>`}
+    else{misses++;blip('bad');
+      [a,b].forEach(x=>{clearTimeout(x._bad);x.classList.remove('bad');void x.offsetWidth;x.classList.add('bad');x._bad=setTimeout(()=>x.classList.remove('bad'),1000)});
+      /* One mistake per match question (it ends the perfect bonus), and one heart for every second miss. */
+      if(misses===1){L.mistakes++;noteMiss(q,q.p.map(p=>p[0]+' → '+p[1]).join(' · '))}
+      const heart=misses%2===0;if(heart){L.hearts--;setBar()}
+      if(L.hearts<=0){sheet('bad',`<h4>Out of hearts</h4><p class="why">The pairs: ${q.p.map(p=>p[0]+' → '+p[1]).join(' · ')}. ${q.why||''}</p>`,'Got it','no',true,'Enter continues');enterFb()}
+      else $('#verdict').innerHTML=`<p class="why miss">${heart?'Not a pair · −1 heart.':'Not a pair. The next miss costs a heart.'}</p>`}
   });
 }
 function check(){
   const q=L.cur;let ok=false,correct='';
-  if(q.t==='mc'){ok=L.answer===q.a;correct=q.o[q.a];document.querySelectorAll('.opts .opt').forEach(b=>{const j=+b.dataset.j;if(j===q.a)b.classList.add('right');else if(j===L.answer)b.classList.add('wrong')})}
-  if(q.t==='tf'){ok=(L.answer===1)===q.a;correct=q.a?'True':'False';document.querySelectorAll('.opts .opt').forEach(b=>{const j=+b.dataset.j;if((j===1)===q.a)b.classList.add('right');else if(j===L.answer)b.classList.add('wrong')})}
-  if(q.t==='build'){ok=L.line.map(id=>L.bank[id].w).join(' ')===q.ans.join(' ');correct='<code>'+esc(q.ans.join(' '))+'</code>'}
-  L.stage='fb';
-  if(ok){L.done++;blip('good');sheet('good',`<h4>${['Correct','Nice','Exactly right','That\'s it'][Math.random()*4|0]}</h4><p class="why">${q.why||''}</p>`,'Continue','ok')}
-  else{L.hearts--;L.mistakes++;blip('bad');if(!L.retried.has(q.k)){L.retried.add(q.k);L.queue.push(q)}else{L.done++}
-    sheet('bad',`<h4>Not quite · −1 heart</h4><p class="why">Answer: ${correct}. ${q.why||''}</p>`,'Got it','no')}
-  setBar();
+  if(q.t==='mc'){ok=L.answer===q.a;correct=q.o[q.a];$$('.opts .opt').forEach(b=>{const j=+b.dataset.j;if(j===q.a)b.classList.add('right');else if(j===L.answer)b.classList.add('wrong')})}
+  if(q.t==='tf'){ok=(L.answer===1)===q.a;correct=q.a?'True':'False';$$('.opts .opt').forEach(b=>{const j=+b.dataset.j;if((j===1)===q.a)b.classList.add('right');else if(j===L.answer)b.classList.add('wrong')})}
+  if(q.t==='build'){ok=buildOk(q,L.line.map(id=>L.bank[id].w));correct='<code>'+esc(q.ans.join(' '))+'</code>'}
+  if(ok){L.done++;blip('good');sheet('good',`<h4>${['Correct','Nice','Exactly right','That\'s it'][Math.random()*4|0]}</h4><p class="why">${q.why||''}</p>`,'Continue','ok',true,'Enter continues')}
+  else{L.hearts--;L.mistakes++;blip('bad');noteMiss(q,correct);if(!L.retried.has(q.k)){L.retried.add(q.k);L.queue.push(q)}else{L.done++}
+    sheet('bad',`<h4>Not quite · −1 heart</h4><p class="why">Answer: ${correct}. ${q.why||''}</p>`,'Got it','no',true,'Enter continues')}
+  setBar();enterFb();reveal();
 }
 $('#mainBtn').onclick=()=>{
-  if(!L)return;
+  if(!L)return;disarmLeave();
   if(L.stage==='brief'){S.seen[L.u.id]=1;save();return next()}
   if(L.stage==='ask')return check();
+  if(performance.now()<L.lockUntil)return;
   if(L.stage==='fb')return next();
-  if(L.stage==='end')return renderHome();
+  if(L.stage==='end')return L.endAction();
 };
+const reviewHTML=()=>L.missed.length?`<div class="panel review" id="review"><h3>Review · ${L.missed.length} missed</h3>${L.missed.map(m=>`<div class="rv"><p class="rq">${m.q}</p><p class="ra">Answer: ${m.a}</p>${m.why?`<p class="why">${m.why}</p>`:''}</div>`).join('')}</div>`:'';
+function endScreen(h,label,cls,action){L.stage='end';L.endAction=action;L.lockUntil=performance.now()+400;$('#briefBtn').hidden=true;body(h);sheet('','',label,cls,true,'Enter: '+label+' · Esc: back to course')}
 function endWin(){
-  L.stage='end';const u=L.u,perfect=L.mistakes===0,xp=10+(perfect?5:0)+L.hearts;
+  const u=L.u,i=L.i,perfect=L.mistakes===0,xp=10+(perfect?5:0)+L.hearts;
   const prev=S.lv[u.id]||0;S.lv[u.id]=Math.min(3,prev+1);S.xp+=xp;
-  const t=today();if(S.day!==t){S.day=t;S.dayXp=0}
-  const before=S.dayXp;S.dayXp+=xp;
-  if(before<GOAL&&S.dayXp>=GOAL&&S.last!==t){const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');S.streak=S.last===ys?S.streak+1:1;S.last=t}
-  save();blip('win');setBar();$('#prog').style.width='100%';renderSide();
-  const nx=UNITS[L.i+1];
-  body(`<div class="end">
-    <p class="kicker">${u.name} · level ${S.lv[u.id]}/3</p>
-    <h2 class="big ok">${perfect?'Perfect lesson':'Lesson complete'}</h2>
+  rollDay();S.dayXp+=xp;const t=today();
+  if(S.dayXp>=GOAL&&S.last!==t){S.streak=S.last===yesterday()?S.streak+1:1;S.last=t}
+  save();blip('win');renderSide();
+  const lv=S.lv[u.id],nx=UNITS[i+1],nxOk=!!nx&&unlocked(i+1);
+  endScreen(`<div class="end">
+    <p class="kicker">${u.name} · level ${lv}/3</p>
+    <h2 class="big ok" tabindex="-1" data-focus>${perfect?'Perfect lesson':'Lesson complete'}</h2>
     <div class="stats"><div class="statc"><div class="h">XP earned</div><div class="v">+${xp}</div></div><div class="statc"><div class="h">Hearts left</div><div class="v">${L.hearts}<small> / 5</small></div></div><div class="statc"><div class="h">Today</div><div class="v">${S.dayXp}<small> / ${GOAL}</small></div></div></div>
-    <p>${perfect?'No mistakes.':`${L.mistakes} mistake${L.mistakes===1?'':'s'}, each one retried.`} ${S.lv[u.id]<3?'Replay this section to reach level '+(S.lv[u.id]+1)+'.':'This section is at max level.'} ${nx&&prev===0?nx.name+' is now unlocked.':''}</p>
-  </div>`);
-  sheet('','','Back to course','',true);
+    <p id="xpLine">XP: 10 for finishing${perfect?' + 5 for a perfect lesson':''} + ${L.hearts} for hearts left. ${S.dayXp>=GOAL?`Daily goal met. Streak: ${S.streak} day${S.streak===1?'':'s'}.`:`${GOAL-S.dayXp} more XP today to keep your streak.`}</p>
+    <p>${perfect?'No mistakes.':`${L.mistakes} mistake${L.mistakes===1?'':'s'}. They are listed below.`} ${lv<3?'Replay this section to reach level '+(lv+1)+' (same questions, new order).':'This section is at max level.'} ${nx&&prev===0?nx.name+' is now unlocked.':''}</p>
+    <div class="endbtns">${lv<3?`<button class="btn ghost" id="replay">Replay for level ${lv+1}</button>`:''}${nxOk?'<button class="btn ghost" id="toCourse">Back to course</button>':''}</div>
+    ${reviewHTML()}
+  </div>`,nxOk?'Next: '+nx.name:'Back to course','',nxOk?()=>openUnit(i+1):renderHome);
+  setBar();$('#prog').style.width='100%';
+  const r=$('#replay');if(r)r.onclick=()=>openUnit(i);const c=$('#toCourse');if(c)c.onclick=renderHome;
 }
 function endFail(){
-  L.stage='end';blip('bad');
-  body(`<div class="end">
+  blip('bad');const i=L.i;
+  endScreen(`<div class="end">
     <p class="kicker">${L.u.name} · 0 hearts left</p>
-    <h2 class="big no">Out of hearts</h2>
-    <p>Read the briefing again, then retry. The questions come in a new order each time.</p>
-    <button class="btn ghost" id="retry" style="margin-left:0">Retry ${L.u.name}</button>
-  </div>`);
-  const i=L.i;$('#retry').onclick=()=>openUnit(i);
-  sheet('','','Back to course','no',true);
+    <h2 class="big no" tabindex="-1" data-focus>Out of hearts</h2>
+    <p>No XP this time. Look over what you missed, then retry: the briefing opens first and the questions come in a new order.</p>
+    <div class="endbtns"><button class="btn ghost" id="toCourse">Back to course</button></div>
+    ${reviewHTML()}
+  </div>`,'Retry '+L.u.name,'',()=>openUnit(i));
+  $('#toCourse').onclick=renderHome;
 }
 
 document.addEventListener('keydown',e=>{
+  /* Panels come first: Esc closes the overlay or the drawer and nothing else happens. */
+  if(ovlOpen()){if(e.key==='Escape'){e.preventDefault();closeOvl()}return}
+  if(e.key==='Escape'&&drawerOpen()){e.preventDefault();closeDrawer(true);return}
   if(!L)return;
-  if(e.key==='Escape'){renderHome();return}
-  if(e.key==='Enter'&&!$('#mainBtn').disabled&&document.activeElement.id!=='mainBtn'&&!(document.activeElement.classList&&document.activeElement.classList.contains('tok'))){e.preventDefault();$('#mainBtn').click();return}
-  if(L.stage==='ask'&&/^[1-4]$/.test(e.key)){const b=document.querySelectorAll('.opts .opt')[+e.key-1];if(b)b.click()}
+  if(e.key==='Escape'){e.preventDefault();leaveLesson(renderHome);return}
+  if(e.altKey||e.metaKey)return;
+  const ae=document.activeElement,mb=$('#mainBtn');
+  if(e.key==='Enter'){
+    if(e.repeat){e.preventDefault();return}
+    /* Enter presses the main button only from neutral focus (page, heading, an answer option) or with Ctrl.
+       On any other focused control, Enter does what that control does. */
+    const neutral=!ae||ae===document.body||ae.hasAttribute('data-focus')||!!ae.closest('.opts');
+    if((neutral||e.ctrlKey)&&ae!==mb&&!mb.disabled){e.preventDefault();mb.click()}
+    return}
+  if(e.ctrlKey||L.stage!=='ask')return;
+  const q=L.cur,k=e.key.toLowerCase();
+  if(q.t==='build'&&e.key==='Backspace'){e.preventDefault();L.popTok();return}
+  if(q.t==='mc'||q.t==='tf'){if(/^[1-4]$/.test(k)){const b=$$('.opts .opt')[+k-1];if(b)b.click()}return}
+  if(q.t==='match'){const l=$$('.match [data-side="l"]'),r=$$('.match [data-side="r"]');
+    if(/^[1-4]$/.test(k)){const b=(L.pick&&L.pick.dataset.side==='l'?r:l)[+k-1];if(b){b.click();if(!b.disabled)b.focus({preventScroll:true})}}
+    else if('qwer'.includes(k)&&k.length===1){const b=r['qwer'.indexOf(k)];if(b){b.click();if(!b.disabled)b.focus({preventScroll:true})}}}
 });
 
 /* boot */
