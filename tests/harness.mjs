@@ -50,7 +50,7 @@ export async function launch() {
     /** A real key press, as the keyboard would send it. */
     async key(key, opts = {}) {
       const vk = { Enter: 13, Escape: 27, Tab: 9, Backspace: 8 }[key] || key.toUpperCase().charCodeAt(0);
-      const base = { key, code: opts.code || (key.length === 1 ? (/\d/.test(key) ? 'Digit' + key : 'Key' + key.toUpperCase()) : key), windowsVirtualKeyCode: vk, modifiers: opts.ctrl ? 2 : 0 };
+      const base = { key, code: opts.code || (key.length === 1 ? (/\d/.test(key) ? 'Digit' + key : 'Key' + key.toUpperCase()) : key), windowsVirtualKeyCode: vk, modifiers: (opts.ctrl ? 2 : 0) | (opts.shift ? 8 : 0) };
       const text = key === 'Enter' ? '\r' : key.length === 1 && !opts.ctrl ? key : undefined;
       await send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', ...base, ...(text ? { text } : {}), autoRepeat: !!opts.repeat });
       if (!opts.hold) await send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });

@@ -88,6 +88,7 @@ code{font-family:var(--f-mono);font-size:.94em;color:var(--cream);background:rgb
 .rule{font-family:var(--f-mono);font-size:12.5px;color:var(--text-2);margin:0}
 .ctarow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 26px}
 .ctarow .btn{margin-left:0}
+.ctarow.home{margin-bottom:16px}
 .panel.intro,.panel.fin{margin-bottom:16px;border-color:var(--line-2)}
 .panel.intro .linkbtn{margin-top:4px}
 .panel.fin h3{color:var(--success)}
@@ -260,7 +261,7 @@ code{font-family:var(--f-mono);font-size:.94em;color:var(--cream);background:rgb
     <div class="logo"><div><b>Hermes<br>Agent</b><small>NETRUNNER</small></div><button class="iconbtn sideclose" id="sideClose" aria-label="Close sections"></button></div>
     <nav class="nav" id="nav"></nav>
     <div class="sys" id="sys"></div>
-    <div class="sidefoot"><span id="ver">v1.2.0</span><button id="sndBtn" aria-label="Toggle sound"></button></div>
+    <div class="sidefoot"><span id="ver">v1.3.0</span><button id="sndBtn" aria-label="Toggle sound"></button></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main class="main">
@@ -319,7 +320,7 @@ const UNITS=[
  what:'The model is the brain. <code>hermes model</code> picks the default provider and model. <code>hermes fallback</code> lists providers to try when the main one fails. <code>hermes moa</code> sets up Mixture-of-Agents, which sends one prompt to several models and combines their answers (you use it with <code>/moa</code> in a chat).',
  rig:'Run a fast local model, for example through Ollama, for everyday chat. Add a bigger cloud model as a fallback so replies keep coming when your local server is down. Use <code>-m</code> to try a different model for one session.',
  pay:'You can change brains without touching anything else. Fallbacks keep your agent answering when one provider goes offline.',
- cmds:[['hermes model','Pick the default model and provider'],['hermes -m <model>','Use a model for one session'],['hermes fallback','Manage fallback providers'],['hermes config get model','Show the resolved model block'],['hermes moa','Choose the models that /moa (Mixture-of-Agents) sends one prompt to']],
+ cmds:[['hermes model','Pick the default model and provider'],['hermes -m <model>','Use a model for one session'],['hermes chat --provider <name>','Use a different provider for one session'],['hermes fallback','Manage fallback providers'],['hermes config get model','Show the resolved model block'],['hermes moa','Choose the models that /moa (Mixture-of-Agents) sends one prompt to']],
  qs:[
  {t:'mc',q:'When does a fallback provider take over?',o:['When the main model returns an error','When the question looks too hard for it','When the prompt is longer than usual','On every 10th message, to balance load'],a:0,why:'Fallback fires on errors, not difficulty.'},
  {t:'build',q:'Open the interactive picker for the default model.',ans:['hermes','model'],x:['config','--list','set'],why:'<code>hermes model</code> with no arguments opens the picker.'},
@@ -332,7 +333,7 @@ const UNITS=[
  what:'<code>hermes logs</code> reads agent.log, errors.log, gateway.log and gui.log, with filters for level, time window, session and component.',
  rig:'The gateway is the background process that connects Hermes to chat apps and runs scheduled jobs. If a chat message gets no reply, check <code>gateway</code> first. If a scheduled job stays quiet, filter to <code>--component cron</code>. MCP servers write their errors to <code>logs/mcp-stderr.log</code>.',
  pay:'You stop guessing. One filtered command shows whether a key expired, a tool failed or a job timed out.',
- cmds:[['hermes logs','Last 50 lines of agent.log'],['hermes logs -f','Follow live'],['hermes logs errors','errors.log'],['hermes logs gateway --since 30m','Recent gateway activity'],['hermes logs --level WARNING','Warnings and up'],['hermes logs --component cron','Only cron lines']],
+ cmds:[['hermes logs','Last 50 lines of agent.log'],['hermes logs -f','Follow live'],['hermes logs errors','errors.log'],['hermes logs gateway --since 30m','Recent gateway activity'],['hermes logs gateway -n 100','Last 100 lines of gateway.log (the default is 50)'],['hermes logs --session <id>','Only the lines from one conversation'],['hermes logs --level WARNING','Warnings and up'],['hermes logs --component cron','Only cron lines']],
  qs:[
  {t:'build',q:'Your morning job never sent anything. Show only cron-related lines.',ans:['hermes','logs','--component','cron'],x:['--level','--only','scheduler'],why:'<code>--component cron</code> filters to the scheduler. Add <code>--since 3h</code> to narrow the window.'},
  {t:'mc',q:'You sent your bot a message on Telegram and got no reply. Which log first?',o:['gateway','gui','desktop','update'],a:0,why:'Messaging platforms run inside the gateway process.'},
@@ -383,7 +384,7 @@ const UNITS=[
  what:'MCP (Model Context Protocol) servers give Hermes extra tools through a standard connection. Hermes can also act as an MCP server for other agents with <code>hermes mcp serve</code>.',
  rig:'Connect a GitHub MCP so your agent can read issues and open pull requests, or a database MCP so it can query your data. <code>hermes mcp catalog</code> lists approved servers you can install in one step.',
  pay:'One protocol connects all your tools. Switching off tools you never use with <code>configure</code> shrinks the prompt, which makes replies faster.',
- cmds:[['hermes mcp list','Configured servers'],['hermes mcp test <name>','Check the connection'],['hermes mcp configure <name>','Toggle which tools are on'],['hermes mcp add <name> --command ...','Add a stdio server: a program Hermes starts on your own machine'],['hermes mcp catalog','List the approved servers'],['hermes mcp install <name>','Install an approved server from the catalog by name'],['hermes mcp serve','Expose Hermes over MCP']],
+ cmds:[['hermes mcp list','Configured servers'],['hermes mcp test <name>','Check the connection'],['hermes mcp configure <name>','Toggle which tools are on'],['hermes mcp add <name> --command ...','Add a stdio server: a program Hermes starts on your own machine'],['hermes mcp add <name> --url <url>','Add a remote server (HTTP/SSE) by its address'],['--env KEY=VAL','With mcp add: pass an environment variable, such as an API key, to a stdio server'],['--preset <name>','With mcp add: use a known preset instead of typing the details'],['hermes mcp catalog','List the approved servers'],['hermes mcp install <name>','Install an approved server from the catalog by name'],['hermes mcp serve','Expose Hermes over MCP']],
  qs:[
  {t:'build',q:'Your <code>github</code> MCP tools are failing. Check the server connection.',ans:['hermes','mcp','test','github'],x:['list','reauth'],why:'<code>test</code> connects and runs tool discovery, so you see the error directly.'},
  {t:'mc',q:'A server exposes 40 tools and you use 3. Best move?',o:['<code>hermes mcp configure &lt;name&gt;</code> and switch off the rest','<code>hermes mcp remove &lt;name&gt;</code> and do without all 40','Raise the context window so all 40 tool schemas fit','Leave it alone, because unused tools cost nothing'],a:0,why:'Every tool schema goes into the prompt. Fewer tools means a smaller prompt and a faster first reply.'},
@@ -395,7 +396,7 @@ const UNITS=[
  what:'Channels are the messaging platforms the gateway connects to: Telegram, Discord, Slack, WhatsApp, Signal and more. <code>hermes send</code> pushes text to any of them from a script, with no model involved.',
  rig:'Run <code>hermes gateway setup</code>, connect a Telegram bot, and your agent is in your pocket. A backup script can then end with <code>hermes send -t telegram "backup done"</code> to tell you it finished.',
  pay:'You can reach your agent from your phone anywhere. Any script on your machine can notify you without extra services.',
- cmds:[['hermes gateway setup','Add or configure platforms'],['hermes gateway status','Is the gateway up?'],['hermes gateway install','Install the gateway as a background service (on systemd or launchd machines)'],['hermes gateway start','Start the installed service'],['hermes gateway restart','Restart after changing a platform token or platform settings'],['hermes gateway run','Run in the foreground (for WSL, Docker and Termux, which often have no service manager)'],['hermes send -t telegram "msg"','Push from a script'],['hermes tools --summary','Tools per platform']],
+ cmds:[['hermes gateway setup','Add or configure platforms'],['hermes gateway status','Is the gateway up?'],['hermes gateway install','Install the gateway as a background service (on systemd or launchd machines)'],['hermes gateway start','Start the installed service'],['hermes gateway restart','Restart after changing a platform token or platform settings'],['hermes gateway run','Run in the foreground (for WSL, Docker and Termux, which often have no service manager)'],['hermes send -t telegram "msg"','Push from a script, to the platform\'s home channel'],['hermes send -t telegram:<chat_id> "msg"','Send to one specific chat'],['hermes send -t discord:#ops "msg"','Send to a named channel. A Signal target is a phone number, as in signal:+15551234567'],['hermes tools --summary','Tools per platform']],
  qs:[
  {t:'build',q:'From a shell script, tell yourself on Telegram that the backup finished.',ans:['hermes','send','-t','telegram','"backup done"'],x:['chat','--deliver'],why:'<code>hermes send</code> reuses the gateway\'s credentials. For bot-token platforms the gateway does not even need to be running.'},
  {t:'tf',q:'<code>hermes send</code> runs the message through the model first.',a:false,why:'No model and no agent loop. It sends your text straight to the platform.'},
@@ -432,9 +433,9 @@ const UNITS=[
  what:'A profile is a fully separate Hermes with its own config, keys, persona, skills, memory, sessions and gateway. A fresh install has one, called <code>default</code>. You can clone it, export it, and switch with <code>use</code>. Creating a profile also creates a command with its name, so <code>lab chat</code> runs inside lab without switching (skip that with <code>--no-alias</code>).',
  rig:'Clone a <code>lab</code> profile to try a new model or a risky plugin. Or keep a <code>work</code> profile with work tools and a separate memory, so your two worlds never mix.',
  pay:'You get a sandbox. Break the experimental profile as much as you like and your everyday agent keeps working.',
- cmds:[['hermes profile list','All profiles'],['hermes profile create lab --clone','Copy config, .env, SOUL.md, skills'],['hermes profile create lab --clone-all','Copy everything, including memory and other state'],['--no-skills','Create the profile with no bundled skills'],['--description "..."','A short note on what the profile is good at'],['hermes profile use lab','Make lab the sticky default'],['lab chat','Run one command inside lab without switching'],['hermes profile export <name>','Archive it'],['hermes gateway list','Gateway status per profile']],
+ cmds:[['hermes profile list','All profiles'],['hermes profile create lab --clone','Copy config, .env, SOUL.md, skills'],['hermes profile create lab --clone-all','Copy everything except past session history, including memory'],['--no-skills','Create the profile with no bundled skills'],['--description "..."','A short note on what the profile is good at'],['hermes profile use lab','Make lab the sticky default'],['lab chat','Run one command inside lab without switching'],['hermes profile export <name>','Archive it'],['hermes gateway list','Gateway status per profile']],
  qs:[
- {t:'build',q:'Make a sandbox called <code>lab</code> that starts with your current config, keys, persona and skills.',ans:['hermes','profile','create','lab','--clone'],cw:3,x:['--clone-all','use'],why:'<code>--clone</code> copies the setup files. <code>--clone-all</code> would also copy all state.'},
+ {t:'build',q:'Make a sandbox called <code>lab</code> that starts with your current config, keys, persona and skills.',ans:['hermes','profile','create','lab','--clone'],cw:3,x:['--clone-all','use'],why:'<code>--clone</code> copies the setup files. <code>--clone-all</code> would also copy memory and other state (not session history).'},
  {t:'tf',q:'Memories you add in <code>lab</code> also show up in <code>default</code>.',a:false,why:'Profiles are isolated: separate memory, sessions and state.'},
  {t:'mc',q:'Done experimenting. How do you switch back to your main profile?',o:['<code>hermes profile use default</code>','<code>hermes profile delete default</code>','<code>hermes config unset profile</code>','<code>hermes profile export default</code>'],a:0,why:'<code>use</code> sets the sticky default.'},
  {t:'mc',q:'You want one quick chat in <code>lab</code> without changing your sticky default. What do you type?',o:['<code>lab chat</code>','<code>hermes profile use lab</code>','<code>hermes profile export lab</code>','<code>hermes gateway list</code>'],a:0,why:'Creating a profile also creates a command with its name. <code>hermes profile use lab</code> would change the sticky default.'},
@@ -456,7 +457,7 @@ const UNITS=[
  what:'API keys and tokens live in <code>~/.hermes/.env</code>, never in config.yaml. <code>hermes auth</code> pools several keys per provider and rotates between them. <code>hermes secrets</code> can pull keys from Bitwarden or 1Password at startup.',
  rig:'Put your provider key, for example <code>OPENROUTER_API_KEY</code>, and your <code>TELEGRAM_BOT_TOKEN</code> in .env. If you keep passwords in 1Password, use <code>hermes secrets op</code> so no key sits on disk.',
  pay:'Your keys stay out of config files you might share or commit. With a pool, one exhausted free-tier key does not stop your agent.',
- cmds:[['hermes config env-path','Where .env is'],['hermes auth add <provider>','Add a pooled key for that provider'],['hermes auth list','Pooled credentials'],['hermes auth reset <provider>','Clear exhaustion flags'],['hermes secrets bw','Bitwarden integration'],['hermes secrets op','1Password integration']],
+ cmds:[['hermes config env-path','Where .env is'],['OPENROUTER_API_KEY, OLLAMA_API_KEY','Provider keys in .env: OpenRouter models and Ollama Cloud models'],['FIRECRAWL_API_KEY','A tool key in .env: web page scraping (Firecrawl)'],['hermes auth add <provider>','Add a pooled key for that provider'],['hermes auth list','Pooled credentials'],['hermes auth reset <provider>','Clear exhaustion flags'],['hermes secrets bw','Bitwarden integration'],['hermes secrets op','1Password integration']],
  qs:[
  {t:'tf',q:'You can paste your API key into config.yaml under <code>model:</code> and it is just as safe.',a:false,why:'Secrets belong in .env or a secret manager. config.yaml gets shared, backed up and committed far more often.'},
  {t:'mc',q:'One of your pooled keys hit its daily limit. What clears the "exhausted" flag?',o:['<code>hermes auth reset &lt;provider&gt;</code>','<code>hermes auth list --clear-flags</code>','<code>hermes pairing clear-pending</code>','<code>hermes config unset auth</code>'],a:0,why:'<code>reset</code> clears exhaustion status for that provider\'s pool.'},
@@ -468,7 +469,7 @@ const UNITS=[
  what:'The system commands look after the install: <code>status</code>, <code>doctor</code>, <code>update</code>, <code>backup</code> and <code>import</code>, <code>security</code> (an OSV audit), <code>insights</code> (usage), <code>sessions prune</code>, and <code>dump</code> for support.',
  rig:'Make it a habit: back up (a full <code>hermes backup</code> zip), update, then run doctor. When something feels off, start with <code>hermes status</code>. Once a month, run <code>hermes security</code> to audit your plugins and MCP servers.',
  pay:'Your data is always recoverable. If an update damages your settings or history, <code>hermes import</code> restores them from your zip. The Hermes code itself is reinstalled, not restored.',
- cmds:[['hermes status','Every component at a glance'],['hermes doctor','Config + dependency check'],['hermes update','Pull latest Hermes'],['hermes security','Audit venv, plugins, MCP (OSV.dev). Long form: hermes security audit'],['hermes insights','Usage analytics'],['hermes dashboard','Web dashboard']],
+ cmds:[['hermes status','Every component at a glance'],['hermes doctor','Config + dependency check'],['hermes backup','Full backup zip of your data and settings. Run it before an update'],['hermes update','Pull latest Hermes'],['hermes import <zip>','Restore your data and settings from a full backup zip'],['hermes security','Audit venv, plugins, MCP (OSV.dev). Long form: hermes security audit'],['hermes insights','Usage analytics'],['hermes journey','Timeline of the skills and memories the agent has learned'],['hermes dump','Plain-text summary of your setup to paste when you ask for support'],['hermes sessions prune','Delete old session history (older than 90 days unless you say otherwise)'],['hermes checkpoints prune','Delete stale saved rollbacks: the checkpoints Hermes takes before the agent changes files'],['hermes dashboard','Web dashboard']],
  qs:[
  {t:'mc',q:'Safest order for an upgrade?',o:['backup → update → doctor','update → doctor → backup','doctor → update → backup','update → backup → doctor'],a:0,why:'Back up first (a full <code>hermes backup</code> zip) so <code>hermes import</code> can restore your data. Doctor then checks the updated install.'},
  {t:'build',q:'Audit your plugins and MCP servers for known vulnerabilities.',ans:['hermes','security'],alt:[['hermes','security','audit']],x:['doctor','audit','--fix'],why:'It checks the venv, plugins and MCP servers against OSV.dev. <code>hermes security audit</code> is the long form, and both are accepted.'},
@@ -537,6 +538,8 @@ function homeTarget(){const nx=nextIdx();if(nx>=0)return {i:nx,replay:false};
   let b=-1;UNITS.forEach((u,i)=>{const lv=S.lv[u.id]||0;if(lv<3&&(b<0||lv<(S.lv[UNITS[b].id]||0)))b=i});
   return b>=0?{i:b,replay:true}:null}
 function lockedToast(i){blip('bad');
+  /* During a lesson the floating toast would cover the question, so the message goes in the note above the Check button. */
+  if(VIEW==='lesson'&&L){disarmLeave();closeDrawer(true);const n=$('#leaveNote');n.textContent=`${UNITS[i].name} is locked. Finish ${UNITS[i-1].name} first to unlock it.`;n.hidden=false;leaveTimer=setTimeout(disarmLeave,6000);return}
   toast(`Finish ${UNITS[i-1].name} first to unlock ${UNITS[i].name}.`,{label:'Unlock all sections',fn:()=>{S.unlockAll=true;save();if(VIEW==='home')renderHome();else renderSide();toast('All 14 sections unlocked.')}})}
 let L=null,activeId=null,VIEW='boot';
 
@@ -558,9 +561,11 @@ function navGo(i){
 }
 $('#sndBtn').onclick=()=>{S.sound=!S.sound;save();renderSide();blip('tap')};
 const drawerOpen=()=>$('#app').classList.contains('open');
-function openDrawer(){$('#app').classList.add('open');const m=$('#menuBtn');if(m)m.setAttribute('aria-expanded','true');$('#sideClose').focus()}
-function closeDrawer(refocus){if(!drawerOpen())return;$('#app').classList.remove('open');const m=$('#menuBtn');if(m){m.setAttribute('aria-expanded','false');if(refocus)m.focus()}}
+function openDrawer(){$('#app').classList.add('open');$('.main').inert=true;const m=$('#menuBtn');if(m)m.setAttribute('aria-expanded','true');$('#sideClose').focus()}
+function closeDrawer(refocus){if(!drawerOpen())return;$('#app').classList.remove('open');$('.main').inert=false;const m=$('#menuBtn');if(m){m.setAttribute('aria-expanded','false');if(refocus)m.focus()}}
 $('#scrim').onclick=()=>closeDrawer(true);
+/* If the window is widened while the drawer is open, the sidebar docks: close the drawer so the page is usable again. */
+window.matchMedia('(max-width:820px)').addEventListener('change',e=>{if(!e.matches)closeDrawer()});
 $('#sideClose').innerHTML=svg('x');
 $('#sideClose').onclick=()=>closeDrawer(true);
 const menuBtn=()=>`<button class="iconbtn menu" id="menuBtn" aria-label="Open sections" aria-expanded="false">${svg('menu')}</button>`;
@@ -571,11 +576,14 @@ function bindTop(){const m=$('#menuBtn');if(m)m.onclick=openDrawer;const s=$('#s
 let ovlBack='';
 const ovlOpen=()=>!$('#ovl').hidden;
 function openOvl(title,html,backId){ovlBack=backId||'';$('#ovlT').textContent=title;$('#ovlB').innerHTML=html;$('#ovl').hidden=false;$('#app').inert=true;$('#ovlB').scrollTop=0;$('#ovlX').focus()}
-function closeOvl(){if(!ovlOpen())return;$('#ovl').hidden=true;$('#app').inert=false;$('#ovlB').innerHTML='';const b=ovlBack&&document.getElementById(ovlBack);ovlBack='';if(b)b.focus()}
+function closeOvl(){if(!ovlOpen())return;$('#ovl').hidden=true;$('#app').inert=false;$('#ovlB').innerHTML='';let b=ovlBack&&document.getElementById(ovlBack);
+  /* After a briefing peek, focus goes back to the question (or to Continue), so Enter checks the answer instead of reopening the briefing. */
+  if(ovlBack==='briefBtn'&&L)b=L.stage==='ask'?$('#scroll [data-focus]'):L.stage==='fb'?$('#mainBtn'):b;
+  ovlBack='';if(b)b.focus({preventScroll:true})}
 $('#ovlX').innerHTML=svg('x');
 $('#ovlX').onclick=closeOvl;
 $('#ovl').onclick=e=>{if(e.target.id==='ovl')closeOvl()};
-const HOWTO=`Each section is a short briefing followed by 5 or 6 challenges. You have 5 hearts per lesson. A wrong answer costs one, and the question comes back once at the end. Finishing a section unlocks the next one and earns XP: 10, plus 5 for a perfect lesson, plus 1 per heart left. Reach ${GOAL} XP in a day to keep your streak. Replaying a section raises its level, up to 3, with the same questions in a new order.`;
+const HOWTO=`Each section is a short briefing followed by 5 or 6 challenges. You have 5 hearts per lesson. A wrong answer costs one, and the question comes back once at the end. In a match, every second miss costs a heart and the question is not repeated. Finishing a section unlocks the next one and earns XP: 10, plus 5 for a perfect lesson, plus 1 per heart left. Reach ${GOAL} XP in a day to keep your streak. Replaying a section raises its level, up to 3, with the same questions in a new order.`;
 function openSettings(focusReset){
   openOvl('Help and settings',`<div class="brief">
     <div class="panel"><h3>How it works</h3><p>${HOWTO}</p></div>
@@ -610,6 +618,7 @@ function renderHome(){
   const goalLine=S.dayXp>=GOAL?'Daily goal met. Come back tomorrow to extend your streak.':`Reach ${GOAL} XP in a day to keep your streak: ${GOAL-S.dayXp} to go today.`;
   $('#scroll').innerHTML=`<div class="pane">
     <div class="tabs" role="tablist"><button class="on" role="tab" aria-selected="true">Lessons</button><button role="tab" aria-selected="false" id="refTab">Reference</button></div>
+    <div class="ctarow home">${tg?`<button class="btn" id="cta">${cta}</button>`:''}<p class="rule" id="goalRule">${goalLine}</p></div>
     ${!S.intro&&!started?`<div class="panel intro" id="intro"><h3>How it works</h3><p>${HOWTO}</p><button class="linkbtn" id="introOk">Got it, hide this</button></div>`:''}
     ${all?`<div class="panel fin" id="fin"><h3>Course complete</h3><p>${tg?'You have finished all 14 sections. Replaying a section raises its level (up to 3): the same questions, in a new order.':'Every section is at level 3. There is nothing left to unlock, and you can replay any section to stay sharp.'}</p></div>`:''}
     <div class="stats">
@@ -618,7 +627,6 @@ function renderHome(){
       <div class="statc"><div class="h">Total XP</div><div class="v">${S.xp}</div></div>
       <div class="statc"><div class="h">Sections</div><div class="v">${done}<small> / 14</small></div><div class="meter"><i style="width:${done/14*100}%"></i></div></div>
     </div>
-    <div class="ctarow">${tg?`<button class="btn" id="cta">${cta}</button>`:''}<p class="rule" id="goalRule">${goalLine}</p></div>
     <h2 class="sec">${svg('clock')}Lessons <span class="ct">(14)</span></h2>
     <div class="cards">${UNITS.map((u,i)=>{const lv=S.lv[u.id]||0,lk=!unlocked(i);
       const st=lv?`<span class="chip ok">level ${lv}/3</span>`:lk?'<span class="chip lock">locked</span>':'<span class="chip">ready</span>';
@@ -641,7 +649,8 @@ function renderHome(){
   const io=$('#introOk');if(io)io.onclick=()=>{S.intro=true;save();$('#intro').remove()};
   $('#unlockBtn').onclick=()=>{S.unlockAll=!S.unlockAll;save();renderHome();toast(S.unlockAll?'All 14 sections unlocked.':'Course order restored.')};
   $('#resetBtn').onclick=()=>{openSettings();$('#setReset').click()};
-  if(from==='lesson'&&tg)$('#cta').focus({preventScroll:true});
+  /* At launch and after a lesson, focus starts on the main button, so the keyboard does not have to cross the sidebar first. */
+  if((from==='lesson'||from==='boot')&&tg)$('#cta').focus({preventScroll:true});
 }
 
 /* Each argument stays on one line, so a narrow table breaks between arguments and never inside a --flag.
@@ -739,6 +748,11 @@ function bindBuild(){
   L.popTok=()=>{if(!L.line.length)return;L.line.pop();draw();blip('tap')};
   draw();
 }
+/* The question is over (so the 1-4 / QWER key order no longer matters): move each right-hand box beside its partner.
+   Partners are found by the right-hand text, as the grader does, because two pairs may share a label. */
+function pairUp(q){const m=$('.match'),rs=$$('.match [data-side="r"]');
+  $$('.match [data-side="l"]').forEach(l=>{const k=rs.findIndex(r=>q.p[+r.dataset.j][1]===q.p[+l.dataset.j][1]);if(k<0)return;
+    const r=rs.splice(k,1)[0];r.querySelector('.k').textContent=l.querySelector('.k').textContent;m.append(l,r)})}
 function bindMatch(){
   const q=L.cur;let misses=0;
   $$('.match .opt').forEach(b=>b.onclick=()=>{
@@ -747,7 +761,7 @@ function bindMatch(){
     const a=L.pick;L.pick=null;a.classList.remove('sel');a.setAttribute('aria-pressed','false');
     /* Grade by the right-hand text, not the pair index: two pairs may share the same right-hand label. */
     if(q.p[+a.dataset.j][1]===q.p[+b.dataset.j][1]){[a,b].forEach(x=>{x.classList.remove('bad');x.classList.add('ok');x.disabled=true});L.matched++;blip('good');
-      if(L.matched===q.p.length){L.done++;setBar();sheet('good',`<h4>All matched</h4>${q.why?`<p class="why">${q.why}</p>`:''}`,'Continue','ok',true,'Enter continues');enterFb()}
+      if(L.matched===q.p.length){L.done++;setBar();pairUp(q);sheet('good',`<h4>All matched</h4><p class="why">Each row now shows a pair. ${q.why||''}</p>`,'Continue','ok',true,'Enter continues');enterFb()}
       else $('#verdict').innerHTML=`<p class="why">Matched. ${q.p.length-L.matched} to go.</p>`}
     else{misses++;blip('bad');
       [a,b].forEach(x=>{clearTimeout(x._bad);x.classList.remove('bad');void x.offsetWidth;x.classList.add('bad');x._bad=setTimeout(()=>x.classList.remove('bad'),1000)});

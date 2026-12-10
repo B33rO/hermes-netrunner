@@ -89,12 +89,12 @@ try {
     }
     t.ok(hidden.length === 0, 'after a wrong answer the correct option is fully visible (all multiple-choice questions)', hidden.join(' '));
 
-    // A toast shown during a lesson must not cover the Check button.
+    // A locked section clicked during a lesson: the message goes in the sheet, and nothing floats over the question.
     await app.ev(`S.unlockAll=false;save();openUnit(0);document.querySelector('#mainBtn').click();document.querySelector('#nav button[data-i="5"]').click()`);
-    const ov = await app.ev(`(()=>{const a=document.querySelector('.toast').getBoundingClientRect(),b=document.querySelector('#mainBtn').getBoundingClientRect();return {overlap:!(a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom),left:a.left,right:a.right,iw:innerWidth,inLesson:!!L}})()`);
-    t.ok(!ov.overlap && ov.left >= 0 && ov.right <= ov.iw && ov.inLesson, 'locked-section toast stays clear of Check and inside the window', JSON.stringify(ov));
+    const ov = await app.ev(`(()=>{const n=document.querySelector('#leaveNote'),a=n.getBoundingClientRect(),q=document.querySelector('#scroll').getBoundingClientRect(),b=document.querySelector('#mainBtn').getBoundingClientRect();return {toast:!!document.querySelector('.toast'),shown:!n.hidden,text:n.textContent,overQuestion:a.top<q.bottom-0.5,overCheck:!(a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom),left:a.left,right:a.right,iw:innerWidth,inLesson:!!L,armed:leaveArm,btn:V.off('#mainBtn').length}})()`);
+    t.ok(!ov.toast && ov.shown && /Plugins is locked\. Finish Skills first/.test(ov.text) && !ov.overQuestion && !ov.overCheck && ov.left >= 0 && ov.right <= ov.iw && ov.inLesson && !ov.armed && ov.btn === 0, 'a locked section clicked mid-lesson is explained above Check, clear of the question, and does not arm leaving', JSON.stringify(ov));
     await app.shot(`${name}-toast`);
-    await app.ev(`document.querySelectorAll('.toast').forEach(t=>t.remove());S.unlockAll=true;save()`);
+    await app.ev(`disarmLeave();S.unlockAll=true;save()`);
 
     // Briefing overlay and settings overlay.
     await app.ev(`document.querySelector('#briefBtn').click()`);
@@ -112,16 +112,30 @@ try {
     if (w <= 820) {
       // Drawer: closed means out of the tab order; open means focus inside; Esc closes it and nothing else.
       await app.send('Page.reload'); await sleep(600); await app.ev(PAGE_HELPERS); await app.ev(VIEW_HELPERS);
-      await app.key('Tab');
-      const f = await app.ev(`(()=>{const e=document.activeElement,r=e.getBoundingClientRect();return {id:e.id,label:e.getAttribute('aria-label')||e.textContent.trim().slice(0,20),x:Math.round(r.left)}})()`);
-      t.ok(f.x >= 0 && f.id === 'menuBtn', 'first Tab lands on a visible control (the closed drawer is skipped)', JSON.stringify(f));
+      t.ok((await app.ev(`document.activeElement.id`)) === 'cta' && (await app.ev(`V.off('#cta')`)).length === 0, 'at launch, focus starts on the Start/Continue button');
+      // Walk back from the Start button with Shift+Tab: every stop must be a visible control, ending on the menu button.
+      const back = [];
+      for (let n = 0; n < 8; n++) {
+        await app.key('Tab', { shift: true });
+        const f = await app.ev(`(()=>{const e=document.activeElement,r=e.getBoundingClientRect();return {id:e.id,label:e.getAttribute('aria-label')||e.textContent.trim().slice(0,20),x:Math.round(r.left),side:!!e.closest('.side')}})()`);
+        back.push(f); if (f.id === 'menuBtn') break;
+      }
+      const f = back[back.length - 1];
+      t.ok(f.id === 'menuBtn' && back.every(b => b.x >= 0 && !b.side), 'Shift+Tab from the Start button reaches the menu button through visible controls only (the closed drawer is skipped)', JSON.stringify(back));
       await app.key('Enter');
+      // The drawer slides in over 200 ms: wait until it has stopped before measuring it.
+      for (let n = 0; n < 20; n++) { await sleep(50); if ((await app.ev(`document.querySelector('.side').getBoundingClientRect().left`)) >= 0) break; }
       const d1 = await app.ev(`({open:drawerOpen(),focus:document.activeElement.id,x:Math.round(document.querySelector('#sideClose').getBoundingClientRect().left)})`);
       t.ok(d1.open && d1.focus === 'sideClose' && d1.x >= 0, 'opening the drawer moves focus into it, and it has a close button', JSON.stringify(d1));
       await app.shot(`${name}-drawer`);
+      // While the drawer is open, Tab must stay inside it (the page behind the scrim is inert).
+      const out = [];
+      for (let n = 0; n < 22; n++) { await app.key('Tab'); const o = await app.ev(`(()=>{const e=document.activeElement;return e===document.body||e.closest('.side')?'':(e.id||e.textContent.trim().slice(0,20))})()`); if (o) out.push(o); }
+      t.ok(out.length === 0 && (await app.ev(`drawerOpen()&&document.querySelector('.main').inert`)), 'with the drawer open, Tab never reaches the page behind it', out.join(', '));
+      await app.ev(`document.querySelector('#sideClose').focus()`);
       await app.key('Escape');
       const d2 = await app.ev(`({open:drawerOpen(),focus:document.activeElement.id})`);
-      t.ok(!d2.open && d2.focus === 'menuBtn', 'Esc closes the drawer and returns focus to the menu button', JSON.stringify(d2));
+      t.ok(!d2.open && d2.focus === 'menuBtn' && !(await app.ev(`document.querySelector('.main').inert`)), 'Esc closes the drawer, returns focus to the menu button and makes the page usable again', JSON.stringify(d2));
       await app.ev(`T.first(0,q=>q.t==='mc');T.answer(true);openDrawer()`);
       await app.key('Escape');
       const d3 = await app.ev(`({open:drawerOpen(),inLesson:!!L,note:!document.querySelector('#leaveNote').hidden})`);
@@ -129,12 +143,26 @@ try {
       await app.ev(`renderHome()`);
     } else {
       await app.send('Page.reload'); await sleep(600); await app.ev(PAGE_HELPERS); await app.ev(VIEW_HELPERS);
-      let stops = 0, id = '';
-      for (; stops < 40; stops++) { await app.key('Tab'); id = await app.ev(`document.activeElement.id`); if (id === 'cta') break; }
-      t.ok(id === 'cta', 'the Start/Continue button is reachable by Tab', 'stops ' + stops);
+      const id = await app.ev(`document.activeElement.id`);
+      t.ok(id === 'cta', 'at launch, focus starts on the Start/Continue button (no Tab presses needed)', id);
+      await app.key('Enter');
+      t.ok((await app.ev(`!!L&&L.stage==='brief'`)), 'Enter at launch starts the lesson');
+      await app.ev(`renderHome()`);
       t.ok((await app.ev(`document.querySelector('#sideClose').getBoundingClientRect().width`)) === 0, 'the drawer close button is hidden while the sidebar is docked');
     }
   }
+
+  console.log('\nFirst run at the minimum window');
+  await app.size(404, 561);
+  await app.reset(); await app.ev(PAGE_HELPERS); await app.ev(VIEW_HELPERS);
+  const fr = await app.ev(`(()=>{const s=document.querySelector('#scroll').getBoundingClientRect(),c=document.querySelector('#cta').getBoundingClientRect(),i=document.querySelector('#intro');return {intro:!!i,text:document.querySelector('#cta').textContent,top:Math.round(c.top-s.top),bottom:Math.round(s.bottom-c.bottom),aboveIntro:!!i&&c.bottom<=i.getBoundingClientRect().top,focus:document.activeElement.id,wide:V.wide()}})()`);
+  t.ok(fr.intro && fr.text === 'Start Files' && fr.top >= 0 && fr.bottom >= 0 && fr.aboveIntro && fr.focus === 'cta' && fr.wide <= 0, 'first run: the Start button is fully visible, above the How it works panel', JSON.stringify(fr));
+  await app.shot('min-firstrun');
+  // Widening the window while the drawer is open docks the sidebar and must not leave the page inert.
+  await app.ev(`openDrawer()`);
+  await app.size(1264, 821); await sleep(100);
+  const wd = await app.ev(`({open:drawerOpen(),inert:document.querySelector('.main').inert})`);
+  t.ok(!wd.open && !wd.inert, 'widening the window with the drawer open closes it and keeps the page usable', JSON.stringify(wd));
 
   console.log('\nText contrast (WCAG AA, 4.5:1)');
   await app.size(1264, 821);

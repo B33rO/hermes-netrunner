@@ -127,7 +127,13 @@ try {
   t.ok((await app.ev(`L.answer`)) === picked, 'number keys do nothing while the briefing is open');
   await app.key('Escape');
   const peek2 = await app.ev(`({open:!document.querySelector('#ovl').hidden,inLesson:!!L,stage:L&&L.stage,focus:document.activeElement.id,answer:L&&L.answer})`);
-  t.ok(!peek2.open && peek2.inLesson && peek2.stage === 'ask' && peek2.focus === 'briefBtn', 'Esc closes the briefing, keeps the lesson and returns focus', JSON.stringify(peek2));
+  const peek2q = await app.ev(`document.activeElement.classList.contains('q')`);
+  t.ok(!peek2.open && peek2.inLesson && peek2.stage === 'ask' && peek2q && peek2.answer === picked, 'Esc closes the briefing, keeps the lesson and the picked answer, and returns focus to the question', JSON.stringify(peek2));
+  await app.key('Enter');
+  const peek3 = await app.ev(`({open:!document.querySelector('#ovl').hidden,stage:L.stage})`);
+  t.ok(!peek3.open && peek3.stage === 'fb', 'Enter after a briefing peek checks the answer (it does not reopen the briefing)', JSON.stringify(peek3));
+  await app.ev(`document.querySelector('#briefBtn').click()`); await app.key('Escape');
+  t.ok((await app.ev(`document.activeElement.id`)) === 'mainBtn', 'after a peek on a feedback screen, focus returns to Continue');
 
   console.log('\nKeyboard play');
   await app.ev(`T.first(0,q=>q.t==='match')`);
@@ -136,6 +142,19 @@ try {
   for (let n = 0; n < 4; n++) { await app.key(String(n + 1)); await app.key(String(mk[n])); }
   const km = await app.ev(`({stage:L.stage,hearts:L.hearts,focus:document.activeElement.id})`);
   t.ok(km.stage === 'fb' && km.hearts === 5 && km.focus === 'mainBtn', 'match can be solved with the number keys alone', JSON.stringify(km));
+  // A finished match shows each pair side by side, including the question whose right-hand labels repeat.
+  const ROWS = `(()=>{const q=L.cur,b=[...document.querySelectorAll('.match .opt')],bad=[];
+    for(let n=0;n<b.length;n+=2){const l=b[n],r=b[n+1];
+      if(l.dataset.side!=='l'||r.dataset.side!=='r'||q.p[+l.dataset.j][1]!==q.p[+r.dataset.j][1]||l.querySelector('.k').textContent!==r.querySelector('.k').textContent||Math.abs(l.getBoundingClientRect().top-r.getBoundingClientRect().top)>1)bad.push(l.textContent+' | '+r.textContent)}
+    return {rows:b.length/2,bad,verdict:T.verdict()}})()`;
+  const rows1 = await app.ev(ROWS);
+  t.ok(rows1.rows === 4 && rows1.bad.length === 0 && /^All matched/.test(rows1.verdict) && /Each row now shows a pair/.test(rows1.verdict), 'a finished match puts every right-hand box beside its partner', JSON.stringify(rows1));
+  // Matched in an order that pairs each left item with the OTHER button carrying the same label.
+  await app.ev(`T.first(11,q=>q.t==='match')`);
+  await app.ev(`(()=>{const q=L.cur,l=[...document.querySelectorAll('.match [data-side="l"]')],r=[...document.querySelectorAll('.match [data-side="r"]')];
+    l.forEach(a=>{const b=r.filter(x=>!x.disabled&&q.p[+x.dataset.j][1]===q.p[+a.dataset.j][1]).pop();a.click();b.click()})})()`);
+  const rows2 = await app.ev(ROWS);
+  t.ok(rows2.rows === 4 && rows2.bad.length === 0 && /^All matched/.test(rows2.verdict), 'the same holds when two pairs share a right-hand label (config.yaml or .env?)', JSON.stringify(rows2));
   await app.ev(`T.first(0,q=>q.t==='build'&&q.ans.length===3&&q.ans[2]==='-q')`);
   await app.ev(`[...document.querySelectorAll('#bank .tok')].find(t=>t.textContent==='export').focus()`);
   await app.key('Enter');
@@ -194,6 +213,9 @@ try {
   await app.reset(); await boot();
   const first = await app.ev(`({intro:!!document.querySelector('#intro'),cta:document.querySelector('#cta').textContent,labels:[...document.querySelectorAll('.ucard')].slice(0,2).map(c=>[...c.querySelectorAll('.act')].map(b=>b.textContent+'|'+b.getAttribute('aria-label')).join(' ; '))})`);
   t.ok(first.intro && first.cta === 'Start Files', 'first run shows the intro and a "Start Files" button', JSON.stringify(first));
+  const how = await app.ev(`({intro:document.querySelector('#intro').textContent,focus:document.activeElement.id})`);
+  t.ok(/In a match, every second miss costs a heart and the question is not repeated/.test(how.intro), 'How it works states the match rule');
+  t.ok(how.focus === 'cta', 'at launch, focus starts on the Start button', how.focus);
   t.ok(/Reference/.test(first.labels[0]) && /Start\|Start Files/.test(first.labels[0]) && /Locked\|Models is locked/.test(first.labels[1]), 'cards have text buttons; locked cards say so', JSON.stringify(first.labels));
   await app.click('.ucard[data-card="0"] .nm');
   t.ok((await app.ev(`L&&L.u.id==='files'&&L.stage==='brief'`)), 'clicking a card starts its lesson');
