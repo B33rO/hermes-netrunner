@@ -697,7 +697,8 @@ function leaveLesson(then){
   const risky=L&&(L.stage==='ask'||L.stage==='fb')&&(L.done>0||L.mistakes>0);
   if(!risky||leaveArm){disarmLeave();return then()}
   leaveArm=true;const n=$('#leaveNote');n.textContent='Leave this lesson? Your progress in it will be lost. Press Esc or click again to leave.';n.hidden=false;
-  leaveTimer=setTimeout(disarmLeave,4000);
+  /* A locked-section note may still have its own timer running: stop it, or it would cancel this step early. */
+  clearTimeout(leaveTimer);leaveTimer=setTimeout(disarmLeave,4000);
 }
 function setBar(){$('#prog').style.width=(L.done/L.total*100)+'%';$('#hearts').innerHTML=[0,1,2,3,4].map(n=>`<span class="${n<L.hearts?'':'gone'}">${HEART}</span>`).join('');$('#hearts').setAttribute('aria-label',L.hearts+' of 5 hearts')}
 function sheet(state,html,label,cls,enabled=true,hint=''){$('#sheet').className='sheet '+(state||'');$('#verdict').innerHTML=html||'';$('#keyhint').textContent=hint;const b=$('#mainBtn');b.textContent=label;b.className='btn '+(cls||'');b.disabled=!enabled}
